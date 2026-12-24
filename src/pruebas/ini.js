@@ -1,0 +1,7 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(), er = [];
+  for (const [n, w, h, ins] of [['a', 844, 390, 1], ['b', 844, 340, 1], ['c', 667, 320, 0], ['d', 568, 320, 0], ['e', 932, 430, 1], ['f', 1280, 720, 0], ['g', 390, 844, 0]]) { const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }), q = await c.newPage(); q.on('pageerror', e => er.push(String(e).slice(0, 200))); await q.goto('file:///home/claude/v220.html'); if (ins) await q.addStyleTag({ content: ':root{--sal:47px!important;--sar:47px!important;--sab:21px!important}' }); await q.waitForTimeout(800); await q.screenshot({ path: `ov/i-${n}.png` });
+    console.log(n, await q.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), m = document.querySelector('.panel.menu'), p = r('.menu-pie'), l = [...document.querySelectorAll('.menu-pie .btn')].pop().getBoundingClientRect(); return `logo ${r('#logo').top | 0} pie ${p.bottom | 0}/${innerHeight} derecha ${l.right | 0}/${p.right | 0} desliza ${m.scrollHeight > m.clientHeight + 1}`; }));
+    if (n === 'a') { await q.evaluate(() => $('b-coleccion').click()); await q.waitForTimeout(200); await q.evaluate(() => document.querySelector('#col-grid [data-h]').click()); await q.waitForTimeout(400); await q.screenshot({ path: 'ov/i-x.png' }); }
+    await c.close(); }
+  console.log(er); await b.close(); })();
