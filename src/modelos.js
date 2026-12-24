@@ -13,3 +13,7 @@
 // =====================================================================
 const MODELOS_BASE = [];
 const aBase = (h) => MODELOS_BASE.includes(h);
+// Takichi tiene tres modelos (Seba 24-12): 'ninja' = el de lola_123 rehecho · 'encapuchado' = el del overhaul, con dos sables.
+// Con 'takichi' en MODELOS_BASE vuelve el de lola_123 tal como era.
+const TAKICHI_MODELO = 'ninja';
+const takNinja = TAKICHI_MODELO === 'ninja' || aBase('takichi');

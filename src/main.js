@@ -2125,6 +2125,9 @@ document.querySelectorAll('.ti-tab').forEach(b => { b.onclick = () => tiTab(b.da
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V23.1', f: '24-12-2026', n: [
+    'Takichi: modelo nuevo con una sola katana y animaciones propias de ataque, Sablazo, Bomba de humo y Danza.',
+  ] },
   { v: 'V23.0', f: '24-12-2026', n: [
     'Todos los héroes, skins y efectos están liberados.',
     'Tienda, Perfil, Logros y Tutorial.',
@@ -3165,7 +3168,7 @@ const TEXTOS_EN = {
   'H.monh': { rol: `Healer`, desc: `Wandering healer, a priest without a religion. Keeps the team alive with healing circles and orbs.` },
   'H.biteroi': { rol: `Damage · control`, desc: `A bald scientist scorched by his own inventions: bombs wherever he aims, a jetpack that leaves a trail of explosions, hidden mines and a blast that doesn't even spare himself.` },
   'H.rasho': { rol: `Damage · magic`, desc: `God of thunder floating on a storm cloud. Slows with lightning that bounces between enemies.` },
-  'H.takichi': { rol: `Assassin`, desc: `A grim wandering samurai of two blades. Strikes in with a slash, vanishes in smoke and punishes the badly positioned.` },
+  'H.takichi': { rol: `Assassin`, desc: `A grim wandering samurai. Strikes in with a slash, vanishes in smoke and punishes the badly positioned.` },
   'H.aracnida': { rol: `Control`, desc: `Spider-woman huntress: catches her prey with silk, drags it to her feet and finishes it with venom.` },
   'H.kazaro': { rol: `Fighter`, desc: `Nomad lancer with blue tattoos. Throws his spear and leaps after it, spins unstoppably and traps his prey in an arena of blue fire.` },
   'H.trelgon': { rol: `Tank · control`, desc: `Forest troll with a tree-trunk club. Stuns with his club, shields his allies with moss and grows into a giant that takes root.` },

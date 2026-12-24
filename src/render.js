@@ -2914,7 +2914,7 @@ class Renderer {
     const esKz = meta.build.heroe === 'kazaro' && gigante === 1;   // Kazaro (Seba 28-11): modelo grande, hermano de Hazak
     const esHazak = meta.build.heroe === 'hazak' && gigante === 1, esPippin = meta.build.heroe === 'pippin' && gigante === 1;   // Hazak / Pippin (Seba 27-11)
     const esAzka = meta.build.heroe === 'azka' && gigante === 1;   // Azka (Seba 28-11)
-    const esTak = meta.build.heroe === 'takichi' && gigante === 1 && aBase('takichi');
+    const esTak = meta.build.heroe === 'takichi' && gigante === 1 && takNinja;
     const esLire = meta.build.heroe === 'lire' && gigante === 1 && aBase('lire');   // Lire (Seba 09-12): rework visual, modelo grande   // Takichi (Seba 09-12): rework visual inspirado en Azka
     const esJuice = meta.build.heroe === 'juice' && gigante === 1, esZeek = meta.build.heroe === 'zeek' && gigante === 1;   // Juice (Seba 29-11) / Zeek (Seba 01-12)
     const esNymora = meta.build.heroe === 'nymora' && gigante === 1;   // Nymora (Seba 01-12)
@@ -6475,7 +6475,7 @@ class Renderer {
     if (u.kind === 'clon') {
       // Clon de Takichi: su silueta en morado translúcido
       const izq = Math.cos(u.f) < -0.05;
-      const tkB = aBase('takichi'), spr = (tkB ? takichiGrande(0) : t1('takichi', 'q0'))[izq ? 'izq' : 'der'], ejeT = tkB ? 10 : T2.takichi.eje;
+      const tkB = takNinja, spr = (tkNuevo ? t1('takNinja', 'q0') : tkB ? takichiGrande(0) : t1('takichi', 'q0'))[izq ? 'izq' : 'der'], ejeT = tkNuevo ? 19 : tkB ? 10 : T2.takichi.eje;
       const cx = this.gx(u.x), cy = this.gy(u.y);
       this.g.globalAlpha = 0.55; this.g.drawImage(spr, cx - (izq ? spr.width - ejeT : ejeT), cy + 9 - spr.height); this.g.globalAlpha = 1;
       this.ring(cx, cy + 6, 7, PALETA.magia, 0.8);
@@ -7371,11 +7371,11 @@ class Renderer {
           if (A < 0.55) this.ring(cx, cy, Math.round((10 + A / 0.55 * 50) * ESC * 1.8), PALETA.magia, 1 - A / 0.55, 2);
           const ty = cy - 58 - Math.round(Math.min(1, A / 1.6) * 22);
           {   // Seba (09-12): de fondo, la cabeza ninja de Takichi (4×) semitransparente, con los ojos brillando en morado
-            const cara = caraTakichi().der, E3 = 4, fw = cara.width * E3, fh = cara.height * E3, fx = cx - (fw >> 1), fy = ty + 2 - 6 * E3 - fh / 2 | 0;
+            const cara = caraTakichi().der, E3 = 4, fw = cara.width * E3, fh = cara.height * E3, fx = cx - (fw >> 1), fy = ty + 2 - 6 * E3 - fh / 2 | 0, oj = tkNuevo ? [9, 3.5, 8.5] : [6, 6, 10];
             const al = Math.min(1, A / 0.25) * (A > 1.6 ? Math.max(0, (2.1 - A) / 0.5) : 1);
             g.globalAlpha = 0.78 * al; g.drawImage(cara, fx, fy, fw, fh);
-            const ojoY = fy + E3 * 6, brillo = 0.7 + 0.3 * Math.sin(A * 14);
-            for (const ox of [6, 10]) { const ex = fx + E3 * (ox + 0.5) | 0; g.globalAlpha = 0.55 * al * brillo; g.fillStyle = PALETA.magia; g.fillRect(ex - 6, ojoY - 2, 12, E3 + 4); g.globalAlpha = al; g.fillStyle = PALETA.vacio0; g.fillRect(ex - 3, ojoY - 1, 6, E3 + 2); g.fillStyle = '#e8d4ff'; g.fillRect(ex - 2, ojoY, 4, E3); }
+            const ojoY = fy + E3 * oj[0], brillo = 0.7 + 0.3 * Math.sin(A * 14);
+            for (const ox of oj.slice(1)) { const ex = fx + E3 * (ox + 0.5 + (tkNuevo ? 1 : 0)) | 0; g.globalAlpha = 0.55 * al * brillo; g.fillStyle = PALETA.magia; g.fillRect(ex - 6, ojoY - 2, 12, E3 + 4); g.globalAlpha = al; g.fillStyle = PALETA.vacio0; g.fillRect(ex - 3, ojoY - 1, 6, E3 + 2); g.fillStyle = '#e8d4ff'; g.fillRect(ex - 2, ojoY, 4, E3); }
             g.globalAlpha = 1;
           }
           this.fuegosTakichi(cx, ty + 4, A, (f.x | 0) + (f.n | 0));

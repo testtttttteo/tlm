@@ -30,7 +30,7 @@ function logoTreeline() {
   return c;
 }
 
-const ESCENA_HEROES = () => [...Object.keys(CLASICOS).map(clasicoMenu), ...['rin', 'kiro', 'tenebris', 'trelgon', 'kaio', ...Object.keys(T3)].filter((k) => !aBase(k)).map((k) => t1(k, 'q0')), partsCuerpo('base0'), menuT4('buki', () => bukiCuerpo(0)), menuT4('clare', () => clareCuerpo(0)), menuT4('miller', () => millerGrande(0)), menuT4('ton', () => tonGrande(0)), xerxiusGrande(0), argusGrande(0), menuT4('zeek', () => zeekGrande(0)), ...(aBase('bipper') ? [] : [bipperGrande(0)]), menuT4('juice', () => juiceGrande(0)), menuT4('hamsa', () => hamsaGrande(0)),
+const ESCENA_HEROES = () => [...Object.keys(CLASICOS).map(clasicoMenu), ...['rin', 'kiro', 'tenebris', 'trelgon', 'kaio', ...Object.keys(T3)].filter((k) => !aBase(k)).map((k) => t1(k === 'takichi' && tkNuevo ? 'takNinja' : k, 'q0')), partsCuerpo('base0'), menuT4('buki', () => bukiCuerpo(0)), menuT4('clare', () => clareCuerpo(0)), menuT4('miller', () => millerGrande(0)), menuT4('ton', () => tonGrande(0)), xerxiusGrande(0), argusGrande(0), menuT4('zeek', () => zeekGrande(0)), ...(aBase('bipper') ? [] : [bipperGrande(0)]), menuT4('juice', () => juiceGrande(0)), menuT4('hamsa', () => hamsaGrande(0)),
   menuT4('reuk', () => reukGrande(0)), menuT4('ikik', () => ikikGrande(0)), menuT4('nymora', () => nymoraGrande(0)), menuT4('maya', () => mayaGrande(0)), menuT4('henrik', () => henrikGrande(0)), menuT4('ronin', () => roninGrande(0)), menuT4('om', () => omGrande(0)), menuT4('hazak', () => hazakGrande(0)), menuT4('nigromante', () => karilthalGrande(0)), menuT4('arkion', () => arkionGrande(0)), menuT4('anya', () => anyaCuerpo(0))];
 
 const Escena = {

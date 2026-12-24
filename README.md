@@ -13,7 +13,8 @@ Arena de héroes en pixel art. Este repo junta dos trabajos:
 2. Arma el juego: `bash src/construir.sh "$PWD/index.html"`.
 
 Solo cambia el dibujo; habilidades y números quedan iguales. Para probar rápido, la misma línea `const MODELOS_BASE = [];` está en `index.html`.
-Takichi y Lire vuelven al modelo que tenían en lola_123; el resto, al de LOLASAVE. Los dibujos anteriores están en `src/render-anteriores.js`.
+Takichi y Lire vuelven al modelo que tenían en lola_123; el resto, al de LOLASAVE.
+Takichi tiene tres modelos: `TAKICHI_MODELO` en el mismo archivo vale `'ninja'` (el de lola_123 rehecho, hoy en uso) o `'encapuchado'` (el del overhaul, con dos sables). Los dibujos anteriores están en `src/render-anteriores.js`.
 
 ## Otros interruptores
 

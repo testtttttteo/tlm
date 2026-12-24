@@ -44,7 +44,7 @@ const T3 = {
   ann:    { cara: [11, 0], mano: { q: [27, 19], golpe: [31, 18], x: [30, 9] } },
 };
 for (const [k, C] of Object.entries(T3)) {
-  if (aBase(k)) continue;
+  if (aBase(k) || (k === 'takichi' && takNinja)) continue;
   const [rf, rc] = RECORTE_T3[k]; C.nx = (x) => x - rc.filter((c) => c < x).length; C.ny = (y) => y - rf.filter((f) => f < y).length;
   for (const m in C.mano) C.mano[m] = [C.nx(C.mano[m][0]), C.ny(C.mano[m][1])];
   C.eje = C.nx(21) + 1; C.alto = TANDA1_ROWS[k].q0.findIndex((r) => /[^.]/.test(r)); C.alto = TANDA1_ROWS[k].q0.length - C.alto - 22; C.nueva = true; T2[k] = C;

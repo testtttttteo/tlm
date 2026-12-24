@@ -192,12 +192,12 @@ const HEROES = {
   // Seba (28-10): asesino silencioso, samurái errante y sombrío con dos sables
   takichi: {
     casa: 'renegados',
-    nombre: 'Takichi', rol: 'Asesino', fondo: 'takichi', arma: aBase('takichi') ? 'ninguna' : 'sable1',   // Seba (09-12): las katanas las dibuja dibujaTakichi (antes 'sable1')
-    desc: 'Samurái errante y sombrío de dos sables. Entra de un sablazo, desaparece en humo y castiga a los mal parados.',
+    nombre: 'Takichi', rol: 'Asesino', fondo: 'takichi', arma: takNinja ? 'ninguna' : 'sable1',   // Seba (09-12): las katanas las dibuja dibujaTakichi (antes 'sable1')
+    desc: 'Samurái errante y sombrío. Entra de un sablazo, desaparece en humo y castiga a los mal parados.',
     vida: 365, dano: 40, recarga: 1.0, ultiCarga: 300, velocidad: 170,
     ataque: { tipo: 'melee', rango: 55, arco: 100 },
     habs: ['sablazo', 'humo', 'danza'],
-    dosArmas: !aBase('takichi'),   // Seba (28-10): un sable en cada mano; con el modelo de lola_123, una sola katana como Azka
+    dosArmas: !takNinja,   // Seba (28-10): un sable en cada mano; con el modelo de lola_123, una sola katana como Azka
     pasiva: 'pasoSigiloso',
   },
   // Seba (28-10): control, mujer araña que caza con seda y veneno

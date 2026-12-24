@@ -1758,7 +1758,7 @@ input::placeholder { color: #8a87a0; }
       </div>
       <div class="parade hidden" id="parade"></div>
     </div>
-    <div class="version-fila"><span class="sub version">TREELINE V23.0</span><button class="btn small actualizar" id="b-actualizar">Actualizar</button></div>
+    <div class="version-fila"><span class="sub version">TREELINE V23.1</span><button class="btn small actualizar" id="b-actualizar">Actualizar</button></div>
   </section>
 
   <!-- ================= COLECCIÓN (Seba 30-10) ================= -->
@@ -1913,6 +1913,10 @@ input::placeholder { color: #8a87a0; }
 // =====================================================================
 const MODELOS_BASE = [];
 const aBase = (h) => MODELOS_BASE.includes(h);
+// Takichi tiene tres modelos (Seba 24-12): 'ninja' = el de lola_123 rehecho · 'encapuchado' = el del overhaul, con dos sables.
+// Con 'takichi' en MODELOS_BASE vuelve el de lola_123 tal como era.
+const TAKICHI_MODELO = 'ninja';
+const takNinja = TAKICHI_MODELO === 'ninja' || aBase('takichi');
 // ===== palette.js =====
 // =====================================================================
 //  PALETA OFICIAL — ningún color fuera de esta lista.
@@ -2154,12 +2158,12 @@ const HEROES = {
   // Seba (28-10): asesino silencioso, samurái errante y sombrío con dos sables
   takichi: {
     casa: 'renegados',
-    nombre: 'Takichi', rol: 'Asesino', fondo: 'takichi', arma: aBase('takichi') ? 'ninguna' : 'sable1',   // Seba (09-12): las katanas las dibuja dibujaTakichi (antes 'sable1')
-    desc: 'Samurái errante y sombrío de dos sables. Entra de un sablazo, desaparece en humo y castiga a los mal parados.',
+    nombre: 'Takichi', rol: 'Asesino', fondo: 'takichi', arma: takNinja ? 'ninguna' : 'sable1',   // Seba (09-12): las katanas las dibuja dibujaTakichi (antes 'sable1')
+    desc: 'Samurái errante y sombrío. Entra de un sablazo, desaparece en humo y castiga a los mal parados.',
     vida: 365, dano: 40, recarga: 1.0, ultiCarga: 300, velocidad: 170,
     ataque: { tipo: 'melee', rango: 55, arco: 100 },
     habs: ['sablazo', 'humo', 'danza'],
-    dosArmas: !aBase('takichi'),   // Seba (28-10): un sable en cada mano; con el modelo de lola_123, una sola katana como Azka
+    dosArmas: !takNinja,   // Seba (28-10): un sable en cada mano; con el modelo de lola_123, una sola katana como Azka
     pasiva: 'pasoSigiloso',
   },
   // Seba (28-10): control, mujer araña que caza con seda y veneno
@@ -24902,7 +24906,7 @@ class Renderer {
     const esKz = meta.build.heroe === 'kazaro' && gigante === 1;   // Kazaro (Seba 28-11): modelo grande, hermano de Hazak
     const esHazak = meta.build.heroe === 'hazak' && gigante === 1, esPippin = meta.build.heroe === 'pippin' && gigante === 1;   // Hazak / Pippin (Seba 27-11)
     const esAzka = meta.build.heroe === 'azka' && gigante === 1;   // Azka (Seba 28-11)
-    const esTak = meta.build.heroe === 'takichi' && gigante === 1 && aBase('takichi');
+    const esTak = meta.build.heroe === 'takichi' && gigante === 1 && takNinja;
     const esLire = meta.build.heroe === 'lire' && gigante === 1 && aBase('lire');   // Lire (Seba 09-12): rework visual, modelo grande   // Takichi (Seba 09-12): rework visual inspirado en Azka
     const esJuice = meta.build.heroe === 'juice' && gigante === 1, esZeek = meta.build.heroe === 'zeek' && gigante === 1;   // Juice (Seba 29-11) / Zeek (Seba 01-12)
     const esNymora = meta.build.heroe === 'nymora' && gigante === 1;   // Nymora (Seba 01-12)
@@ -28463,7 +28467,7 @@ class Renderer {
     if (u.kind === 'clon') {
       // Clon de Takichi: su silueta en morado translúcido
       const izq = Math.cos(u.f) < -0.05;
-      const tkB = aBase('takichi'), spr = (tkB ? takichiGrande(0) : t1('takichi', 'q0'))[izq ? 'izq' : 'der'], ejeT = tkB ? 10 : T2.takichi.eje;
+      const tkB = takNinja, spr = (tkNuevo ? t1('takNinja', 'q0') : tkB ? takichiGrande(0) : t1('takichi', 'q0'))[izq ? 'izq' : 'der'], ejeT = tkNuevo ? 19 : tkB ? 10 : T2.takichi.eje;
       const cx = this.gx(u.x), cy = this.gy(u.y);
       this.g.globalAlpha = 0.55; this.g.drawImage(spr, cx - (izq ? spr.width - ejeT : ejeT), cy + 9 - spr.height); this.g.globalAlpha = 1;
       this.ring(cx, cy + 6, 7, PALETA.magia, 0.8);
@@ -29359,11 +29363,11 @@ class Renderer {
           if (A < 0.55) this.ring(cx, cy, Math.round((10 + A / 0.55 * 50) * ESC * 1.8), PALETA.magia, 1 - A / 0.55, 2);
           const ty = cy - 58 - Math.round(Math.min(1, A / 1.6) * 22);
           {   // Seba (09-12): de fondo, la cabeza ninja de Takichi (4×) semitransparente, con los ojos brillando en morado
-            const cara = caraTakichi().der, E3 = 4, fw = cara.width * E3, fh = cara.height * E3, fx = cx - (fw >> 1), fy = ty + 2 - 6 * E3 - fh / 2 | 0;
+            const cara = caraTakichi().der, E3 = 4, fw = cara.width * E3, fh = cara.height * E3, fx = cx - (fw >> 1), fy = ty + 2 - 6 * E3 - fh / 2 | 0, oj = tkNuevo ? [9, 3.5, 8.5] : [6, 6, 10];
             const al = Math.min(1, A / 0.25) * (A > 1.6 ? Math.max(0, (2.1 - A) / 0.5) : 1);
             g.globalAlpha = 0.78 * al; g.drawImage(cara, fx, fy, fw, fh);
-            const ojoY = fy + E3 * 6, brillo = 0.7 + 0.3 * Math.sin(A * 14);
-            for (const ox of [6, 10]) { const ex = fx + E3 * (ox + 0.5) | 0; g.globalAlpha = 0.55 * al * brillo; g.fillStyle = PALETA.magia; g.fillRect(ex - 6, ojoY - 2, 12, E3 + 4); g.globalAlpha = al; g.fillStyle = PALETA.vacio0; g.fillRect(ex - 3, ojoY - 1, 6, E3 + 2); g.fillStyle = '#e8d4ff'; g.fillRect(ex - 2, ojoY, 4, E3); }
+            const ojoY = fy + E3 * oj[0], brillo = 0.7 + 0.3 * Math.sin(A * 14);
+            for (const ox of oj.slice(1)) { const ex = fx + E3 * (ox + 0.5 + (tkNuevo ? 1 : 0)) | 0; g.globalAlpha = 0.55 * al * brillo; g.fillStyle = PALETA.magia; g.fillRect(ex - 6, ojoY - 2, 12, E3 + 4); g.globalAlpha = al; g.fillStyle = PALETA.vacio0; g.fillRect(ex - 3, ojoY - 1, 6, E3 + 2); g.fillStyle = '#e8d4ff'; g.fillRect(ex - 2, ojoY, 4, E3); }
             g.globalAlpha = 1;
           }
           this.fuegosTakichi(cx, ty + 4, A, (f.x | 0) + (f.n | 0));
@@ -34098,7 +34102,7 @@ const T3 = {
   ann:    { cara: [11, 0], mano: { q: [27, 19], golpe: [31, 18], x: [30, 9] } },
 };
 for (const [k, C] of Object.entries(T3)) {
-  if (aBase(k)) continue;
+  if (aBase(k) || (k === 'takichi' && takNinja)) continue;
   const [rf, rc] = RECORTE_T3[k]; C.nx = (x) => x - rc.filter((c) => c < x).length; C.ny = (y) => y - rf.filter((f) => f < y).length;
   for (const m in C.mano) C.mano[m] = [C.nx(C.mano[m][0]), C.ny(C.mano[m][1])];
   C.eje = C.nx(21) + 1; C.alto = TANDA1_ROWS[k].q0.findIndex((r) => /[^.]/.test(r)); C.alto = TANDA1_ROWS[k].q0.length - C.alto - 22; C.nueva = true; T2[k] = C;
@@ -34590,6 +34594,61 @@ class ModelosAnteriores {
     };
   }
 }
+// ===== render-takichi.js =====
+// =====================================================================
+//  TREELINE — TAKICHI NINJA (Seba 24-12): el modelo de lola_123 rehecho
+//  sobre su misma base: cabeza envuelta, cinta morada, kimono negro,
+//  hakama y una sola katana. Se elige en modelos.js (TAKICHI_MODELO).
+//  Sprites: src/sprites/takichi2.py + exporta_takichi.py.
+// =====================================================================
+TANDA1_ROWS.takNinja = {"q0":[".....................................",".....................................","................nnnnn................","..............nn1nnn1nA..............",".............n12nnn1nnnA.............",".............n1nn11nnnAA.............","...........IvIvvqqvvvIID.............","...........DIDIIIvIIIDDA.............",".............nSssssssSnA.............",".............nskkssskksA.............",".............ASsksssksSA.............",".............AADADDDADAA.............","..............AADADDAAA..............",".............2nnAADAAn21n............","............2n12nnDIn211n............","............2n1nnnnDI11nnn...........","...........21nn1nnnnD11nnn...........","...........1nnIvIIvvII1nnn...........","..........1DIDDIDDvIDD1DID...........","...........nssDIDDIDDIAnss...........","............sSDIDDIDADIAsS...........",".............DIDDAIDADIDA............",".............DIDADIDADIDA............","............DIDDADIDDADIDA...........","............DIDADDIDDADIDA...........","............AAAAAAAAAAAAA............","..............wqn...wqn.............."],"q1":{"26":"....................wqn.............."},"q2":{"26":"..............wqn...................."},"golpe0":{"2":".....................................","3":"...................nnnnn.............","4":".................nn1nnn1nA...........","5":"................n12nnn1nnnA..........","6":"...............n1nn11nnnAA...........","7":".............IvIvvqqvvvIID...........","8":".............DIDIIIvIIIDDA...........","9":"...............nSssssssSnA...........","10":"...............nskkssskksA...........","11":"...............ASsksssksSA...........","12":".......sD.21n..AADADDDADAA...........","13":".......sI.1nnn11AADADDAAA............","14":"..........nnnnnn1nAADAAn11111........","15":".........nnnnn12nnDI221111nnnDs......","16":"...........nnn1nnnnD21nnnnnnnIss.....","17":".............nn1nnnnDnnnnnnnADsS.....","18":"..............IvIIvvIIID..nA.........","19":".............DDIDDvIDDDA.............","20":"............DIDDAIDADIDDA............","21":"...........DIDDA.DIDA.DIDDA..........","22":"..........DIDDA...AA...DIDDA.........","23":".........DIDDA..........DIDDA........","24":".........AAAA............AAAA........","25":".........wqw..............wqw........","26":".........knn..............nnk........"},"c0":{"2":".....................................","3":".....................................","4":".....................................","5":".....................................","6":"................nnnnn................","7":"..............nn1nnn1nA..............","8":".............n12nnn1nnnA.............","9":".............n1nn11nnnAA.............","10":"...........IvIvvqqvvvIID.............","11":"...........DIDIIIvIIIDDA.............","12":".............nSssssssSnA.............","13":".............nskkssskksA.............","14":".............ASvqsssvqSA.............","15":".............AADADDDADAA.............","16":".............2AADADDAAA1.............","17":"............2n1nAADAAn1nn............","18":"............2n1nnnnD21nnn............","19":"...........21nn1nnnn11nnA............","20":"...........1nnIvIIvv1nnA.............","21":"..........1DIDDIDDsInnnA.............","22":"...........nssDDAIssnnADA............","23":"...........DsSDADIDDADIDDA...........","24":"..........DIDDADDIDDADDIDDA..........","25":"..........AAAAAAAAAAAAAAAAA..........","26":"...........wqn.........wqn..........."},"x0":{"10":".............ASvqsssvqSA.............","13":".............22nAADAAn21.............","14":"............221nnnss221nn............","15":"............211nnIssI1nnn............","16":".............1nnnDSSDnnnA............","17":"..............nnnnvv1nnA.............","18":"..............DnnAvInnAA.............","19":"..............DIDDIDDIA..............","20":"..............DIDDIDADIA............."},"x1":{"10":".............ASvqsssvqSA.............","13":".............22nAADAAn21.............","14":"............221nnnss221nn............","15":"............211nnIssI1nnn............","16":".............1nnnDSSDnnnA............","17":"..............nnnnvv1nnA.............","18":"..............DnnAvInnAA.............","19":"..............DIDDIDDIA..............","20":"..............DIDDIDADIA.............","26":"....................wqn.............."},"x2":{"10":".............ASvqsssvqSA.............","13":".............22nAADAAn21.............","14":"............221nnnss221nn............","15":"............211nnIssI1nnn............","16":".............1nnnDSSDnnnA............","17":"..............nnnnvv1nnA.............","18":"..............DnnAvInnAA.............","19":"..............DIDDIDDIA..............","20":"..............DIDDIDADIA.............","26":"..............wqn...................."},"p0":{"9":".............nsssssssssA.............","10":".............ASkkssskkSA............."}};
+const TK_CABEZA = ["....nnnnn...","..nn1nnn1nA.",".n12nnn1nnnA",".n1nn11nnnAA","DIvvqqvvvIID","ADIIIvIIIDDA",".nSssssssSnA",".nskkssskksA",".ASsksssksSA",".AADADDDADAA","..AADADDAAA.","...nAADAAn.."];
+const TK_PUNTOS = {"q":{"cadera":[17,19],"mano":[24,19],"nudo":[11,6]},"x":{"cadera":[17,19],"mano":[24,19],"nudo":[11,6]},"golpe":{"cadera":[17,20],"mano":[30,16],"nudo":[13,7]},"c":{"cadera":[19,21],"mano":[19,21],"nudo":[11,10]}};   // [columna, fila] sobre el sprite, según la pose
+const tkNuevo = takNinja && !aBase('takichi');
+if (tkNuevo) {
+  const [x0, y0] = [8, 2];   // esquina del retrato
+  CAPAS.cuerpoTakichi = L(Object.fromEntries(TANDA1_ROWS.takNinja.q0.map((r, i) => [i - y0, r.slice(x0, x0 + 20)]).filter(([i]) => i >= 0 && i < 22)));
+  caraTakichi = () => grandeDe('tkCara2', 12, TK_CABEZA.length, TK_CABEZA);   // cabeza del Contador de muertes
+}
+// Cinta de la cabeza: dos puntas que flamean hacia atrás, en 8 cuadros guardados
+const TK_CINTAS = {};
+function cintaTakichi(k, corre, izq) {
+  const id = k + (corre ? 'c' : '') + (izq ? 'i' : ''); if (TK_CINTAS[id]) return TK_CINTAS[id];
+  const c = document.createElement('canvas'); c.width = 13; c.height = 13; const g = c.getContext('2d'), P = [];
+  for (const [largo, y0, cae, fase, col] of [[8, 4, corre ? 0.15 : 0.55, 0, 'IvvDvIID'], [6, 5, corre ? 0.4 : 0.95, 2, 'DIIDID']]) for (let i = 0; i < largo; i++) P.push([i, Math.round(y0 + i * cae + Math.sin(k / 8 * TAU + i * 0.8 + fase) * (corre ? 1.1 : 0.6) * Math.min(1, i / 2)), CHAR[col[i]]]);
+  const X = (i) => izq ? 1 + i : 11 - i;
+  g.fillStyle = PALETA.tinta; for (const [i, y] of P) g.fillRect(X(i) - 1, y - 1, 3, 3);
+  for (const [i, y, col] of P) { g.fillStyle = col; g.fillRect(X(i), y, 1, 1); }
+  return (TK_CINTAS[id] = c);
+}
+if (tkNuevo) Renderer.prototype.dibujaTakichi = function (p, cx, cy, izq, moviendo, sw, sube) {
+  const g = this.g, T = this.time, m = (b) => izq ? Math.PI - b : b;
+  const corta = sw && sw.t > 0 && sw.tipo === 'tajoTakichi', desen = corta || (this.desenvTakichi && (this.desenvTakichi.get(p.id) || 0) > T);
+  const canal = !!(p.flags & 4194304) && !corta, ges = this.clGesto(p, 'takichi');
+  const pose = corta ? 'golpe' : canal ? 'c' : ges && (ges.s === 1 || ges.s === 2) && !desen ? 'x' : 'q';
+  const fr = moviendo && (pose === 'q' || pose === 'x') ? [1, 0, 2, 0][Math.floor(T * 7) % 4] : 0, guino = pose === 'q' && !fr && (T + (p.x || 0) * 0.013) % 3.9 < 0.13;
+  const im = t1('takNinja', guino ? 'p0' : pose + fr)[izq ? 'izq' : 'der'], lx = Math.round(cx) - 19, ly = Math.round(cy) - 20 - sube;
+  const X = (c) => lx + (izq ? im.width - 2 - c : c + 1), Y = (r) => ly + 1 + r;
+  const H = TK_PUNTOS[pose], cadera = [X(H.cadera[0]), Y(H.cadera[1])], mano = [X(H.mano[0]), Y(H.mano[1])], aV = m(canal ? Math.PI - 0.15 : Math.PI - 0.4);
+  const vaina = () => { const v = katanaTakichiRot(aV, true); g.drawImage(v, cadera[0] - 19, cadera[1] - 19); };
+  if (!canal) vaina();   // por detrás: vaina negra hacia atrás, mango adelante
+  { const c = cintaTakichi(Math.floor(T * (moviendo ? 14 : 7)) % 8, moviendo, izq); g.drawImage(c, izq ? X(H.nudo[0]) - 1 : X(H.nudo[0]) - 11, Y(H.nudo[1]) - 4); }
+  g.drawImage(im, lx, ly);
+  if (canal) {   // agazapado, mano en el mango: la hoja asoma y brilla
+    vaina(); const a = m(-0.15), k = 0.6 + 0.4 * Math.sin(T * 26);
+    g.fillStyle = PALETA.pergamino2; for (let i = 1; i <= 4; i++) g.fillRect(Math.round(cadera[0] + Math.cos(a) * i), Math.round(cadera[1] + Math.sin(a) * i), 1, 1);
+    g.globalAlpha = k * (this.alphaPj || 1); g.fillStyle = PALETA.magia; g.fillRect(cadera[0] - 1, cadera[1] - 2, 3, 1); g.fillRect(cadera[0], cadera[1] - 3, 1, 3); g.globalAlpha = this.alphaPj || 1;
+  }
+  if (!desen) return;
+  const A = this.alphaPj || 1; let a = 0.85, t = -1;
+  if (corta) { t = 1 - sw.t / sw.T; a = t < 0.2 ? 0.85 - 2.65 * (t / 0.2) : -1.8 + 3.2 * Math.min(1, (t - 0.2) / 0.3); }
+  if (t >= 0 && t < 0.2) { g.globalAlpha = (1 - t / 0.2) * A; this.linea(cadera[0], cadera[1], mano[0], mano[1] - 4, PALETA.pergamino2, 0, 1, 1); g.globalAlpha = A; }   // destello del desenvaine
+  if (t >= 0.2 && t < 0.75) {   // estela morada del corte
+    const f = 1 - (t - 0.2) / 0.55, [u0, u1] = izq ? [m(a), m(-1.8)] : [-1.8, a], i0 = Math.min(u0, u1), i1 = Math.max(u0, u1);
+    g.globalAlpha = 0.45 * f * A; this.arc(mano[0], mano[1], 13, i0, i1, PALETA.vacio2, 4); g.globalAlpha = 0.85 * f * A; this.arc(mano[0], mano[1], 15, i0, i1, PALETA.magia, 2); this.arc(mano[0], mano[1], 16, i0, i1, PALETA.pergamino2, 1); g.globalAlpha = A;
+  }
+  const h = katanaTakichiRot(m(a)); g.drawImage(h, mano[0] - 19, mano[1] - 19);
+};
 // ===== overhaul.js =====
 // =====================================================================
 //  TREELINE — REGLAS DEL OVERHAUL (22-12, rama «overhaul»). Todo (C):
@@ -37455,6 +37514,9 @@ document.querySelectorAll('.ti-tab').forEach(b => { b.onclick = () => tiTab(b.da
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V23.1', f: '24-12-2026', n: [
+    'Takichi: modelo nuevo con una sola katana y animaciones propias de ataque, Sablazo, Bomba de humo y Danza.',
+  ] },
   { v: 'V23.0', f: '24-12-2026', n: [
     'Todos los héroes, skins y efectos están liberados.',
     'Tienda, Perfil, Logros y Tutorial.',
@@ -38562,7 +38624,7 @@ function logoTreeline() {
   return c;
 }
 
-const ESCENA_HEROES = () => [...Object.keys(CLASICOS).map(clasicoMenu), ...['rin', 'kiro', 'tenebris', 'trelgon', 'kaio', ...Object.keys(T3)].filter((k) => !aBase(k)).map((k) => t1(k, 'q0')), partsCuerpo('base0'), menuT4('buki', () => bukiCuerpo(0)), menuT4('clare', () => clareCuerpo(0)), menuT4('miller', () => millerGrande(0)), menuT4('ton', () => tonGrande(0)), xerxiusGrande(0), argusGrande(0), menuT4('zeek', () => zeekGrande(0)), ...(aBase('bipper') ? [] : [bipperGrande(0)]), menuT4('juice', () => juiceGrande(0)), menuT4('hamsa', () => hamsaGrande(0)),
+const ESCENA_HEROES = () => [...Object.keys(CLASICOS).map(clasicoMenu), ...['rin', 'kiro', 'tenebris', 'trelgon', 'kaio', ...Object.keys(T3)].filter((k) => !aBase(k)).map((k) => t1(k === 'takichi' && tkNuevo ? 'takNinja' : k, 'q0')), partsCuerpo('base0'), menuT4('buki', () => bukiCuerpo(0)), menuT4('clare', () => clareCuerpo(0)), menuT4('miller', () => millerGrande(0)), menuT4('ton', () => tonGrande(0)), xerxiusGrande(0), argusGrande(0), menuT4('zeek', () => zeekGrande(0)), ...(aBase('bipper') ? [] : [bipperGrande(0)]), menuT4('juice', () => juiceGrande(0)), menuT4('hamsa', () => hamsaGrande(0)),
   menuT4('reuk', () => reukGrande(0)), menuT4('ikik', () => ikikGrande(0)), menuT4('nymora', () => nymoraGrande(0)), menuT4('maya', () => mayaGrande(0)), menuT4('henrik', () => henrikGrande(0)), menuT4('ronin', () => roninGrande(0)), menuT4('om', () => omGrande(0)), menuT4('hazak', () => hazakGrande(0)), menuT4('nigromante', () => karilthalGrande(0)), menuT4('arkion', () => arkionGrande(0)), menuT4('anya', () => anyaCuerpo(0))];
 
 const Escena = {
@@ -38748,7 +38810,7 @@ const TEXTOS_EN = {
   'H.monh': { rol: `Healer`, desc: `Wandering healer, a priest without a religion. Keeps the team alive with healing circles and orbs.` },
   'H.biteroi': { rol: `Damage · control`, desc: `A bald scientist scorched by his own inventions: bombs wherever he aims, a jetpack that leaves a trail of explosions, hidden mines and a blast that doesn't even spare himself.` },
   'H.rasho': { rol: `Damage · magic`, desc: `God of thunder floating on a storm cloud. Slows with lightning that bounces between enemies.` },
-  'H.takichi': { rol: `Assassin`, desc: `A grim wandering samurai of two blades. Strikes in with a slash, vanishes in smoke and punishes the badly positioned.` },
+  'H.takichi': { rol: `Assassin`, desc: `A grim wandering samurai. Strikes in with a slash, vanishes in smoke and punishes the badly positioned.` },
   'H.aracnida': { rol: `Control`, desc: `Spider-woman huntress: catches her prey with silk, drags it to her feet and finishes it with venom.` },
   'H.kazaro': { rol: `Fighter`, desc: `Nomad lancer with blue tattoos. Throws his spear and leaps after it, spins unstoppably and traps his prey in an arena of blue fire.` },
   'H.trelgon': { rol: `Tank · control`, desc: `Forest troll with a tree-trunk club. Stuns with his club, shields his allies with moss and grows into a giant that takes root.` },
