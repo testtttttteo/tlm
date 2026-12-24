@@ -36,21 +36,18 @@ def rin(fr=0,pose='q',blink=False):
 def kiro(fr=0,pose='q',blink=False):
     """guerrero del desierto: melena roja en puntas, chaleco oscuro con ribete de oro, faja y bombachos; torso con sombra y cicatriz"""
     g=grid(32,25); X=10
-    if pose=='golpe':
-        limb(g,X+3,17,X-1,20,2.6,2,['m','p','P','P'],1,tex=.2); stamp(g,["OwwO","mppk"],X-4,21)
-        limb(g,X+8,17,X+12,19.5,2.6,2,['m','p','P','P'],2,tex=.2); stamp(g,["OwwO","kppm"],X+11,21)
-    else:
-        a=(0,0) if fr==0 else (-1,0) if fr==1 else (0,1)
-        L=["..PqPPPm",".PPPpPPm","PPpPPPmm",".PPPpmm.","..yOwO..","..ppmk.."]; R=["PPPpPm..","PPPPppm.","PPpPPpmm",".PPppmm.","..OwOo..","..kmpp.."]
-        for i,(l,r) in enumerate(zip(L,R)):
-            d=a if i>=1 else (0,0); stamp(g,[l],X-2+d[0],17+i); stamp(g,[r],X+6+d[1],17+i)
+    # Seba (24-12): no abre las piernas al atacar
+    a=(0,0) if fr==0 else (-1,0) if fr==1 else (0,1)
+    L=["..PqPPPm",".PPPpPPm","PPpPPPmm",".PPPpmm.","..yOwO..","..ppmk.."]; R=["PPPpPm..","PPPPppm.","PPpPPpmm",".PPppmm.","..OwOo..","..kmpp.."]
+    for i,(l,r) in enumerate(zip(L,R)):
+        d=a if i>=1 else (0,0); stamp(g,[l],X-2+d[0],17+i); stamp(g,[r],X+6+d[1],17+i)
     stamp(g,["..nnpppnn..","OnnOpPpOnnO","OnnOPmPOnnO","nnnOmpmOnnn","OnnOPepOnnO",".nnOmpmOnn.","..RReRRRr..",".rRRRrRRrr."],X,10)
     S=['m','p','P']
     if pose=='q':
         limb(g,X+.2,12,X-2,16,1.7,1.5,S,1,tex=0); stamp(g,["OyO","nwn","pp."],X-3,16)
         limb(g,X+10.8,12,X+13,16,1.7,1.5,['W','m','p'],2,tex=0); stamp(g,["OyO","nwn",".pm"],X+12,16)
     elif pose=='golpe':
-        limb(g,X+1,12,X-3,10,1.7,1.5,S,1,tex=0); stamp(g,["pp.","nwn"],X-6,8)
+        limb(g,X+.2,12,X-2,16,1.7,1.5,S,1,tex=0); stamp(g,["OyO","nwn","pp."],X-3,16)
         limb(g,X+10,12.5,X+14,14,1.7,1.5,['m','m','p'],2,tex=0); stamp(g,["On.","ywp","Onp"],X+14,13)
     else:
         limb(g,X+1,12,X-2,9,1.7,1.5,S,1,tex=0); stamp(g,["p.p","ppp","nwn"],X-5,5)

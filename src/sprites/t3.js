@@ -35,7 +35,7 @@ const LUZ_KAZARO = TANDA1_ROWS.kazaro.q0.flatMap((r, y) => [...r].map((c, x) => 
     if ((sw && sw.t > 0) || (ges && ges.s === 3)) return 'golpe';
     if (heroe === 'kazaro' && (p.flags & 128)) return 'golpe';
     if (heroe === 'lei' && (p.f3 & 64)) return 'x';
-    return ges ? 'x' : 'q';
+    return ges && heroe !== 'azka' ? 'x' : 'q';   // Seba (24-12): Azka no levanta el brazo al lanzar
   };
   // Cuerpo de los que tienen dibujo propio: devuelve cómo ubicar cosas sobre él (columna y fila del sprite)
   P.cuerpoT3 = function (p, heroe, pose, cx, cy, izq, moviendo, sube) {

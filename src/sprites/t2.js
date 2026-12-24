@@ -19,7 +19,7 @@ function rinGrande(frame, pose) { return t1('rin', (pose || 'q') + frame); }
   P.poseT2 = function (p, heroe, sw) {
     if (T2[heroe].nueva) return this.poseT3(p, heroe, sw);
     const ges = this.clGesto(p, heroe), pega = sw && sw.t > 0, hab = ges && ges.s !== 3;
-    if (heroe === 'kiro') return pega || (p.kb & 4) ? 'golpe' : hab ? 'x' : 'q';
+    if (heroe === 'kiro') return pega || (p.kb & 4) ? 'golpe' : 'q';   // Seba (24-12): tampoco levanta el brazo al lanzar
     if (heroe === 'tenebris') return 'q';   // Seba (22-12): no levanta los brazos al lanzar
     if (heroe === 'trelgon') { const U = this.ultiTrelgon(p); return U.pose || (pega ? 'golpe' : hab ? 'alza' : 'q'); }
     return ges ? (ges.s === 3 ? 'golpe' : 'alza') : 'q';   // Rasho

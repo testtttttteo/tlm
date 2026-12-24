@@ -20,7 +20,7 @@ if (tkNuevo) Renderer.prototype.dibujaTakichi = function (p, cx, cy, izq, movien
   const corta = sw && sw.t > 0 && sw.tipo === 'tajoTakichi', desen = corta || (this.desenvTakichi && (this.desenvTakichi.get(p.id) || 0) > T);
   const canal = !!(p.flags & 4194304) && !corta, ges = this.clGesto(p, 'takichi');
   const pose = corta ? 'golpe' : canal ? 'c' : ges && (ges.s === 1 || ges.s === 2) && !desen ? 'x' : 'q';
-  const fr = moviendo && (pose === 'q' || pose === 'x') ? [1, 0, 2, 0][Math.floor(T * 7) % 4] : 0, guino = pose === 'q' && !fr && (T + (p.x || 0) * 0.013) % 3.9 < 0.13;
+  const fr = moviendo && pose !== 'c' ? [1, 0, 2, 0][Math.floor(T * 7) % 4] : 0, guino = pose === 'q' && !fr && (T + (p.x || 0) * 0.013) % 3.9 < 0.13;
   const im = t1('takNinja', guino ? 'p0' : pose + fr)[izq ? 'izq' : 'der'], lx = Math.round(cx) - 19, ly = Math.round(cy) - 20 - sube;
   const X = (c) => lx + (izq ? im.width - 2 - c : c + 1), Y = (r) => ly + 1 + r;
   const H = TK_PUNTOS[pose], cadera = [X(H.cadera[0]), Y(H.cadera[1])], mano = [X(H.mano[0]), Y(H.mano[1])], aV = m(canal ? Math.PI - 0.15 : Math.PI - 0.4);

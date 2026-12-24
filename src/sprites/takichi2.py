@@ -42,17 +42,15 @@ S=['A','n','n','1','2']
 def mano(g,x,y): stamp(g,["DID",".ss",".sS"],x,y)          # punho morado y mano
 def takichi(fr=0,pose='q',blink=False):
     g=grid(W,H); X,Y=PX+3,PY
-    baja=3 if pose=='c' else 1 if pose=='golpe' else 0
-    if pose=='golpe': hakama(g,X,Y+15,0,1)
-    elif pose=='c':
+    baja=3 if pose=='c' else 0
+    if pose=='c':   # Seba (24-12): no abre las piernas al atacar
         stamp(g,["...DIDDIDDIDA...","..DIDDAIDADIDDA..",".DIDDADIDDADIDDA.","DIDDADDIDDADDIDDA","AAAAAAAAAAAAAAAAA"],X-3,Y+17); stamp(g,["wqn"],X-2,Y+22); stamp(g,["wqn"],X+10,Y+22)
     else: hakama(g,X,Y+15,fr)
     yt=Y+9+baja
     # brazo de atras
-    if pose=='golpe': limb(g,X+2,yt+1.5,X-3,yt-.5,2.2,2,S,1,tex=0); stamp(g,["sD","sI"],X-7,yt-2)
-    elif pose!='x': limb(g,X+1,yt+1.5,X-1,yt+5,2.2,2,S,1,tex=0)
+    if pose!='x': limb(g,X+1,yt+1.5,X-1,yt+5,2.2,2,S,1,tex=0)
     torso(g,X,yt)
-    if pose in('q','c'): mano(g,X-2,yt+5)                     # mano sobre la vaina
+    if pose!='x': mano(g,X-2,yt+5)                     # mano sobre la vaina
     # brazo de adelante
     if pose=='golpe': limb(g,X+9,yt+1.5,X+14,yt+2,2.2,2.1,S,2,tex=0); stamp(g,["Ds.","Iss","DsS"],X+16,yt+1)
     elif pose=='c': limb(g,X+9,yt+1.5,X+8,yt+4.5,2.2,1.9,S,2,tex=0); stamp(g,["sI","ss"],X+5,yt+5)

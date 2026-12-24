@@ -65,8 +65,8 @@ def azka(fr=0,pose='q',blink=False):
     limb(g,C-4,9,C-6,20,2.8,1.5,['k','n','n','1'],1,tex=.35)
     pies(g,C-4,C+1,["qqq.","q4q.","wwww"],["qqq.","q4q.","wwww"],fr)
     HK=["..RReRRReR..",".rRReRRRReR.",".rRRrRReRrRR","rRReRrRRerRR","rRRerRRReRrR","rRRerRRReRrR","rrRRrRRRrRRr"]
-    if gol: HK=["...RReRRReR...","..rRReRRRReRR.",".rRReRrRReRrRR","rRReRrRRReRrRR","rRRerR..rReRrR","rRRrR....rRRrR","rrRr......rRrr"]
-    stamp(g,HK,C-6 if not gol else C-7,21)
+    # Seba (24-12): no abre las piernas al atacar
+    stamp(g,HK,C-6,21)
     stamp(g,["..qqzzqq..",".qqqqzqqq4","qqcqqqqcq4",".qqcqqcq4.","..qqcqq4..","..nnnnnn..",".nneRRenn."],C-5,14)
     S=['4','4','q','q']
     def mano(xx,yy): stamp(g,["cq.","zz.","Zz."],xx,yy)

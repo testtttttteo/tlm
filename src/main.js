@@ -2125,6 +2125,9 @@ document.querySelectorAll('.ti-tab').forEach(b => { b.onclick = () => tiTab(b.da
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V23.2', f: '24-12-2026', n: [
+    'Takichi, Azka y Kiro ya no abren las piernas al atacar.',
+  ] },
   { v: 'V23.1', f: '24-12-2026', n: [
     'Takichi: modelo nuevo con una sola katana y animaciones propias de ataque, Sablazo, Bomba de humo y Danza.',
   ] },
