@@ -1081,7 +1081,22 @@ class Renderer {
     g.globalAlpha = 1;
   }
   // Jürgen (Seba 05-11): torreta de brasas — patas y cuerpo blindado (sprite), dos cañones que giran hacia el objetivo, humo y tiempo que le queda
-  torretaJurgen(u) {
+  torretaJurgen(u) {   // Seba (24-12): torreta nueva — caldera encendida, cabezal con dos cañones que gira hacia el rival y patas de acero
+    if (aBase('jurgen')) return this.torretaJurgenAntes(u);
+    const g = this.g, cx = Math.round(this.gx(u.x)), cy = Math.round(this.gy(u.y)), s = otro('torretaBrasas2', Math.floor(this.time * 8) % 2), T = this.time;
+    if (this.esAliado(u.owner)) { g.globalAlpha = 0.55; this.ring(cx, cy, Math.round(HABILIDADES.torretaBrasas.rango * ESC), PALETA.oro2, 0.6, 1); g.globalAlpha = 1; }
+    g.globalAlpha = 0.35; this.discDither(cx, cy + 3, 14, PALETA.tinta, 2, 0); g.globalAlpha = 1;
+    const y0 = cy - s.height + 5, by = y0 + 1, fl = this.chispasT && this.chispasT.get(u.id), dt = fl ? this.time - fl.t : 1, ca = Math.cos(u.f), sa = Math.sin(u.f), retro = dt < 0.08 ? 2 : 0;
+    const a = armaRotada('canonBrasas', idxAng(u.f)), hx = cx - Math.round(ca * retro), hy = by - Math.round(sa * retro), cab = () => g.drawImage(a, hx - (a.width >> 1), hy - (a.height >> 1));
+    if (sa < -0.5) cab(); g.drawImage(s, cx - (s.width >> 1), y0); if (sa >= -0.5) cab();   // si apunta hacia arriba, el cabezal queda detrás
+    if (dt < 0.07) { const l = fl.l ? 1 : -1, px = hx + Math.round(ca * 23 - sa * l * 3), py = hy + Math.round(sa * 23 + ca * l * 3); this.bolaPixel(px, py, 3, PALETA.antorcha); this.bolaPixel(px, py, 1, PALETA.pergamino2); }   // fogonazo en el cañón que dispara
+    for (let i = 0; i < 2; i++) { const ph = (T * 1.1 + i / 2) % 1; g.globalAlpha = (1 - ph) * 0.5; g.fillStyle = PALETA.piedra2; g.fillRect(cx - 6 + i * 11, by - 6 - Math.round(ph * 12), 2, 2); }
+    g.globalAlpha = 1;
+    const w = 20, f = Math.max(0, Math.min(1, u.resta / HABILIDADES.torretaBrasas.dur)), yb = y0 - 18, fin = u.resta <= 0.6 && Math.floor(T * 10) % 2;
+    g.fillStyle = PALETA.tinta; g.fillRect(cx - w / 2 - 1, yb - 1, w + 2, 4);
+    g.fillStyle = fin ? PALETA.pergamino2 : this.esAliado(u.owner) ? PALETA.oro2 : PALETA.carmesi2; g.fillRect(cx - w / 2, yb, Math.round(w * f), 2);
+  }
+  torretaJurgenAntes(u) {
     const g = this.g, cx = this.gx(u.x), cy = this.gy(u.y), izq = Math.cos(u.f) < 0, s = otro('torretaBrasas', 0, izq);
     const apaga = u.resta <= 0.6;
     if (this.esAliado(u.owner)) { const rr = Math.round(HABILIDADES.torretaBrasas.rango * ESC); g.globalAlpha = 0.55; this.ring(cx, cy, rr, PALETA.oro2, 0.6, 1); g.globalAlpha = 1; }   // Seba (05-11, V4.3): rango de la torreta, solo Jürgen y aliados (10-11, V5.7: solo el borde, sin la grilla de relleno)
@@ -3062,7 +3077,7 @@ class Renderer {
     }
     if (p.f3 & 131072) { const T = this.time; for (let i = 0; i < 3; i++) { const a = T * 2 + i * TAU / 3; g.fillStyle = PALETA.oro2; g.fillRect(Math.round(cx + Math.cos(a) * 11), Math.round(cy + 3 + Math.sin(a) * 4), 1, 1); } }   // en la luz de la lámpara
     if (meta.build.heroe === 'fatum' && gigante === 1 && !(p.f3 & 8192)) {   // Seba (05-11): fuego verde leve en el modelo base — llamita en la mano y chispas que suben de la túnica
-      const hx = cx + (izq ? -8 : 8), hy = sy + 15;
+      const [hx, hy] = T2.fatum ? this.manoT2('fatum', this.poseT2(p, 'fatum', this.swing.get(p.id)), cx, cy, sy, izq, p) : [cx + (izq ? -8 : 8), sy + 15];
       this.llama(hx, hy, 0.32 + 0.05 * Math.sin(this.time * 7), 'espectro', 5);
       for (let i = 0; i < 3; i++) { const ph = (this.time * 0.8 + i / 3) % 1, x = cx - 5 + ((i * 5 + Math.floor(this.time * 3 + i)) % 11); g.globalAlpha = (1 - ph) * 0.9; g.fillStyle = ph < 0.4 ? PALETA.espectro2 : PALETA.espectro1; g.fillRect(x, sy + 24 - Math.round(ph * 16), 1, ph < 0.3 ? 2 : 1); }
       g.globalAlpha = this.alphaPj || 1;
@@ -5307,7 +5322,7 @@ class Renderer {
     }
     g.drawImage(cuP, lx, ly);
     // Seba (27-11 r2): la fedora le tapa los ojos; solo se ve la sonrisa, que a veces brilla
-    if (Math.floor(T * 2 + (esClon ? 1 : 0)) % 5 === 0) { g.globalAlpha = 0.5; g.fillStyle = PALETA.oro2; g.fillRect(X(20) - (izq ? 1 : 0), Y(13), 2, 1); g.globalAlpha = 1; }
+    if (Math.floor(T * 2 + (esClon ? 1 : 0)) % 5 === 0) { g.globalAlpha = 0.5; g.fillStyle = PALETA.oro2; g.fillRect(X(20) - (izq ? 1 : 0), Y(16), 2, 1); g.globalAlpha = 1; }
     { g.fillStyle = PALETA.oro2; const b = Math.floor(T * 3) % 8; if (b < 4) g.fillRect(X(17 + b * 2), Y(6), 1, 1); }   // destello que recorre la cinta del sombrero
     // moneda que flota y gira sobre la mano de adelante
     const lanza = sw && sw.t > 0 && sw.tipo === 'manoPippin';
@@ -5477,24 +5492,38 @@ class Renderer {
       const q = c[i], age = T - q.t; if (i % 4) continue;
       g.globalAlpha = Math.max(0, 0.8 - age * 0.75); this.runitaArgus(Math.round(q.x + ox), Math.round(q.y + oy + 2), i % 8 ? PALETA.acero2 : PALETA.pergamino2, i);
     }
-    for (let i = 1; i < c.length; i++) {   // cola eléctrica (los últimos 0,6 s)
-      const q0 = c[i - 1], q1 = c[i], age = T - q1.t; if (age > 0.6) continue;
-      g.globalAlpha = Math.max(0, 1 - age / 0.6);
-      const x0 = Math.round(q0.x + ox), y0 = Math.round(q0.y + oy - 8), x1 = Math.round(q1.x + ox), y1 = Math.round(q1.y + oy - 8), w = Math.max(1, Math.round(5 * (1 - age / 0.6)));
-      this.linea(x0, y0, x1, y1, PALETA.acero1, 0, 0, w + 2); this.linea(x0, y0, x1, y1, PALETA.acero2, 0, 0, w);
-      if ((i + Math.floor(T * 20)) % 3 === 0) this.zigzagArgus(x0, y0, x1 + Math.round((hash(i, 3, 5) - 0.5) * 10), y1 + Math.round((hash(i, 7, 5) - 0.5) * 10), i + Math.floor(T * 20), 3, 1);
+    let u = null, n = 0; const sd = Math.floor(T * 20);   // cola: relámpagos que siguen el trayecto (los últimos 0,6 s)
+    for (let i = c.length - 1; i >= 0; i--) {
+      const q = c[i], age = T - q.t; if (age > 0.6) break;
+      if (u && Math.hypot(q.x - u.x, q.y - u.y) < 20 && i) continue;
+      if (u) {
+        const x0 = Math.round(u.x + ox), y0 = Math.round(u.y + oy - 8), x1 = Math.round(q.x + ox), y1 = Math.round(q.y + oy - 8), k = 1 - age / 0.6; n++;
+        g.globalAlpha = Math.max(0.15, k); this.zigzagArgus(x0, y0, x1, y1, sd + n * 7, 7, k > 0.5 ? 2 : 1);
+        if ((n + sd) % 2 && k > 0.3) { const a = Math.atan2(y1 - y0, x1 - x0) + ((n + sd) % 4 > 1 ? 1 : -1) * 1.1; this.zigzagArgus(x0, y0, Math.round(x0 + Math.cos(a) * 14), Math.round(y0 + Math.sin(a) * 12), sd + n * 3, 3, 1); }
+      }
+      u = q;
     }
     g.globalAlpha = 1;
+  }
+  nudoRayosArgus(k) {   // un cuadro del nudo de rayos: se dibuja una vez y se guarda
+    const M = this._nudoArgus || (this._nudoArgus = []); if (M[k]) return M[k];
+    const c = document.createElement('canvas'); c.width = c.height = 81; const antes = this.g, g = this.g = c.getContext('2d');
+    for (let i = 0; i < 9; i++) {
+      const a = i * TAU / 9 + hash(k, i, 5) * 0.6, L = 17 + hash(k, i, 8) * 17, x = Math.round(40 + Math.cos(a) * L), y = Math.round(40 + Math.sin(a) * L * 0.9);
+      this.zigzagArgus(40, 40, x, y, k * 13 + i, 6, i % 3 ? 1 : 2);
+      const m = 0.55, bx = Math.round(40 + Math.cos(a) * L * m), by = Math.round(40 + Math.sin(a) * L * m * 0.9), d = a + (i % 2 ? 0.9 : -0.9); this.zigzagArgus(bx, by, Math.round(bx + Math.cos(d) * 9), Math.round(by + Math.sin(d) * 8), k * 5 + i, 3, 1);
+    }
+    for (let i = 0; i < 4; i++) { const a = hash(k, i, 21) * TAU, b = a + 1.5 + hash(k, i, 4); this.zigzagArgus(Math.round(40 + Math.cos(a) * 11), Math.round(40 + Math.sin(a) * 10), Math.round(40 + Math.cos(b) * 11), Math.round(40 + Math.sin(b) * 10), k * 3 + i, 4, 1); }   // arcos que saltan de un rayo a otro
+    for (const [r, col] of [[5, PALETA.acero2], [3, PALETA.pergamino2]]) for (let d = -r; d <= r; d++) { const w = Math.max(0, r - Math.abs(d) - (Math.abs(d) > 1 ? 1 : 0)); g.fillStyle = col; g.fillRect(40 - w, 40 + d, w * 2 + 1, 1); }   // chispa del centro
+    this.g = antes; return (M[k] = c);
   }
   dibujaArgus(p, cx, cy, izq, moviendo, sw, sube) {
     const g = this.g, T = this.time, ar = p.ar || 0, mana = (ar >> 2) & 255;
     this.colaArgus(p, cx, cy, !!(ar & 2));
-    if (ar & 2) {   // Bola rúnica: esfera de energía celeste con anillo de runas, rayos y estela
+    if (ar & 2) {   // Bola rúnica (Seba 24-12): no es una esfera, es un nudo de rayos; 8 cuadros guardados
       const a = p.f || 0, y = cy - 8;
-      g.globalAlpha = 0.5; this.discDither(cx, y, 15, PALETA.acero2, 2, Math.floor(T * 16)); g.globalAlpha = 1;
-      this.bolaPixel(cx, y, 10, PALETA.tinta); this.bolaPixel(cx, y, 9, PALETA.acero0); this.bolaPixel(cx, y, 8, PALETA.acero1); this.bolaPixel(cx - 1, y - 1, 6, PALETA.acero2); this.bolaPixel(cx - 2, y - 2, 3, PALETA.pergamino2);
-      for (let i = 0; i < 5; i++) { const b = T * 5 + i * TAU / 5; this.runitaArgus(Math.round(cx + Math.cos(b) * 14), Math.round(y + Math.sin(b) * 11), i % 2 ? PALETA.acero2 : PALETA.pergamino2, i + Math.floor(T * 3)); }
-      for (let i = 0; i < 3; i++) { const b = Math.floor(T * 20) * 2.1 + i * 2.1; this.zigzagArgus(Math.round(cx + Math.cos(b) * 8), Math.round(y + Math.sin(b) * 8), Math.round(cx + Math.cos(b + 0.4) * 18), Math.round(y + Math.sin(b + 0.4) * 16), Math.floor(T * 20) + i, 2, 1); }
+      const im = this.nudoRayosArgus(Math.floor(T * 18) % 8); g.drawImage(im, Math.round(cx) - 40, Math.round(y) - 35);   // un poco más abajo: la barra de vida no tapa el centro
+      for (let i = 0; i < 3; i++) { const b = T * 5 + i * TAU / 3; this.runitaArgus(Math.round(cx + Math.cos(b) * 15), Math.round(y + Math.sin(b) * 12), i % 2 ? PALETA.acero2 : PALETA.pergamino2, i + Math.floor(T * 3)); }
       this.barraManaArgus(cx, cy - 46, mana);
       return;
     }
@@ -5972,12 +6001,12 @@ class Renderer {
     g.drawImage(im, lx, ly);
     // ojo que brilla
     const fl = Math.floor(T * 7 + p.id.length) % 5;
-    g.globalAlpha = 0.35 + 0.2 * Math.sin(T * 5); g.fillStyle = PALETA.vacio2; g.fillRect(X(18) - 1, Y(12) - 1, 3, 3); g.globalAlpha = 1;
-    g.fillStyle = fl === 0 ? PALETA.pergamino2 : PALETA.magia; g.fillRect(X(18), Y(12), 1, 1);
+    g.globalAlpha = 0.35 + 0.2 * Math.sin(T * 5); g.fillStyle = PALETA.vacio2; g.fillRect(X(20) - 1, Y(13) - 1, 3, 3); g.globalAlpha = 1;
+    g.fillStyle = fl === 0 ? PALETA.pergamino2 : PALETA.magia; if (pose !== 'q' || (T + (p.x || 0) * 0.013) % 3.8 > 0.13) for (const e of [20, 25]) g.fillRect(X(e), Y(13), 1, 1);
     // cuervo posado en el bastón: pestañea
     if ((T + p.id.length * 0.7) % 4 > 0.15) { g.fillStyle = PALETA.vacio2; g.fillRect(B(2), by + 2, 1, 1); }
     // brebaje que burbujea en la olla
-    const ox = pose === 'x' ? 6 : 7, oy = pose === 'x' ? 10 : 18;
+    const ox = 17, oy = 23;   // frasco al cinto
     for (let i = 0; i < 3; i++) { const ph = (T * 0.9 + i * 0.33) % 1, x = X(ox + 2 + i) + Math.round(Math.sin(T * 4 + i) * 0.6), y = Y(oy) - Math.round(ph * 7); g.globalAlpha = 1 - ph; g.fillStyle = ph < 0.3 ? PALETA.bosque2 : PALETA.bosque1; g.fillRect(x, y, 1, 1); }
     // humo morado que sale de la punta del bastón
     for (let i = 0; i < 3; i++) { const ph = (T * 0.5 + i * 0.33) % 1, x = B(3) + Math.round(Math.sin(T * 2 + i * 2) * 2), y = by + 9 - Math.round(ph * 10); g.globalAlpha = 0.7 * (1 - ph); g.fillStyle = i % 2 ? PALETA.vacio2 : PALETA.magia; g.fillRect(x, y, 1 + (ph < 0.5 ? 1 : 0), 1); }
@@ -7497,7 +7526,7 @@ class Renderer {
         }
         case 'escopetazo': {
           // Jürgen: fogonazo en la boca del trabuco, cono de chispas y humo
-          const a = f.a, ca = Math.cos(a), sa = Math.sin(a), mx = cx + Math.round(ca * 16), my = cy - 8 + Math.round(sa * 12);
+          const a = f.a, ca = Math.cos(a), sa = Math.sin(a), mx = cx + Math.round(ca * 21), my = cy - 8 + Math.round(sa * 16);
           if (t < 0.35) { this.bolaPixel(mx, my, f.d ? 6 : 5, PALETA.tinta); this.bolaPixel(mx, my, f.d ? 5 : 4, PALETA.antorcha); this.bolaPixel(mx + Math.round(ca), my + Math.round(sa), 2, PALETA.pergamino2); }
           for (let i = 0; i < 7; i++) { const b = a + (i - 3) * 0.13, d = 6 + t * (40 + (i * 13) % 20); g.globalAlpha = 1 - t; g.fillStyle = i % 2 ? PALETA.oro2 : PALETA.antorcha; g.fillRect(Math.round(mx + Math.cos(b) * d), Math.round(my + Math.sin(b) * d * 0.8), 2, 1); }
           for (let i = 0; i < 3; i++) { g.globalAlpha = (1 - t) * 0.7; const d = 4 + t * 14; g.fillStyle = PALETA.piedra2; g.fillRect(Math.round(mx + ca * d) - 2 + i * 2, Math.round(my + sa * d) - 3 - Math.round(t * 8) + i, 3, 3); }

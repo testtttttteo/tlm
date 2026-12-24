@@ -2125,6 +2125,12 @@ document.querySelectorAll('.ti-tab').forEach(b => { b.onclick = () => tiTab(b.da
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V23.4', f: '24-12-2026', n: [
+    'Modelos nuevos sobre su base original: Vario, Gaia, Pippin, Bambaa, Anya y Fatum.',
+    'Henrik, Ronin y Lei: cara corregida.',
+    'Jürgen: trabuco y torreta nuevos.',
+    'Argus: la Bola rúnica ahora es de rayos.',
+  ] },
   { v: 'V23.3', f: '24-12-2026', n: [
     'Los héroes ya no abren las piernas al atacar ni suben los brazos al usar habilidades.',
   ] },

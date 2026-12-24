@@ -1,5 +1,6 @@
 import json,re
 import gente5 as G
+import gente10 as G10
 from base import grid,stamp,limb,rows
 j=lambda o: json.dumps(o,separators=(',',':'))
 def pack(f,base,items):
@@ -8,7 +9,7 @@ def pack(f,base,items):
     return o
 Q=(0,'q'); T=lambda ps:{p+str(f):(f,p) for p in ps for f in(0,1,2) if (p,f)!=('q',0)}
 D={'vatrius':pack(G.vatrius,Q,{**T(['q','golpe','x']),'p0':(0,'q',True)}),
-   'gaia':pack(G.gaia,Q,{**T(['q','x']),'p0':(0,'q',True)}),
+   'gaia':pack(G10.gaia,Q,{**T(['q','x']),'p0':(0,'q',True)}),
    'zeal':pack(G.zeal,Q,{**T(['q','x','golpe']),'p0':(0,'q',True)}),
    'kaio':pack(G.kaio,Q,{**T(['q','der','izq','alza']),'p0':(0,'q',True)}),
    'robot':pack(G.robot,Q,T(['q','golpe','alza'])),

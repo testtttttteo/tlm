@@ -2,7 +2,7 @@ const T3 = {
   lire:    { cara: [11, 1], mano: { q: [27, 21], golpe: [31, 15] } },
   takichi: { cara: [11, 0], mano: { q: [27, 20], golpe: [30, 17] } },
   jurgen:  { cara: [11, 1], mano: { q: [30, 21], golpe: [32, 18] } },
-  vario:   { cara: [10, -1], mano: { q: [28, 21], golpe: [32, 15] } },
+  vario:   { cara: [11, 4], mano: { q: [28, 24], golpe: [32, 18] } },
   lei:     { cara: [9, 0], mano: { q: [27, 21], golpe: [30, 16] } },
   aethar:  { cara: [11, 1], mano: { q: [29, 22], golpe: [36, 17] } },
   ora:     { cara: [11, 1], mano: { q: [27, 22], golpe: [33, 16] } },
@@ -10,8 +10,9 @@ const T3 = {
   aldor:   { cara: [11, 1], mano: { q: [29, 20], golpe: [32, 18] } },
   kazaro:  { cara: [11, -1], mano: { q: [29, 21], golpe: [34, 17] } },
   // con dibujo propio (la moneda, el paraguas, la katana… van aparte)
-  pippin: { cara: [11, 1], mano: { q: [30, 18], golpe: [31, 15] } },
-  bambaa: { cara: [11, 0], mano: { q: [31, 18], golpe: [32, 13] } },
+  pippin: { cara: [11, 2], mano: { q: [29, 20], golpe: [31, 17] } },
+  bambaa: { cara: [11, 1], mano: { q: [31, 22], golpe: [32, 19] } },
+  fatum:  { cara: [11, 1], mano: { q: [29, 19], golpe: [31, 16] } },
   eliza:  { cara: [12, 0], mano: { q: [30, 9], golpe: [34, 13] } },
   azka:   { cara: [11, 0], mano: { q: [26, 21], golpe: [31, 19] } },
   ann:    { cara: [11, 0], mano: { q: [27, 19], golpe: [31, 18] } },
@@ -45,3 +46,6 @@ const LUZ_KAZARO = TANDA1_ROWS.kazaro.q0.flatMap((r, y) => [...r].map((c, x) => 
     return { im, lx, ly, X: (x) => Xr(C.nx(x)), Y: (y) => Yr(C.ny(y)), Xr, Yr, mano: [Xr(m[0]), Yr(m[1])] };
   };
 }
+if (!aBase('jurgen')) ARMAS_SPR.trabuco = { g: [5, 6], S: 35, rows: ["....................", "....................", "..............oOOy..", "......R......oOyqO..", ".....rRr.O..OOO..yk.", "..mpmmkO1O22O33OOkk.", "mmmWmmmO3O44O44yOkk.", "WmWWWWmO2O33O33OOkk.", "wWWw.wwOnOnnO22OOkk.", ".wW...O.....OOO..yk.", "......OO.....oOyyO..", "..............oOOo.."] };   // Seba (24-12): trabuco más grande — culata curva, anillos de bronce y boca ancha
+ARMAS_SPR.canonBrasas = { g: [8, 8], S: 51, rows: ["................................", "................................", ".......rRRRRr...................", "......rReeeeRrr.................", ".....rReRRRRRR1O11O11111OO1.....", "....oRRRyRRRyR3O44O44444Oy3k....", "..OorRRRRRRRRR2O33O33333OO2k....", ".OoORRRrffrRRR1.................", ".yoyRRRfyyfRRRk.................", ".OoORRRrffrRRR1.................", "..OorRRRRRRRRR3O44O44444Oy3k....", "....oRRRyRRRyR2O33O33333OO2k....", ".....rrRRRRRRr1O11O11111OO1.....", "......rrrrrrrr..................", ".......rrrrrr..................."] };
+OTROS.torretaBrasas2 = [["......oOOyyyyOOo......", ".....oOyOOOOOOyOo.....", ".....rRRRRRRRRRRr.....", "....rReeRRRRRRRRRr....", "....rRyRkkkkkkRyRr....", "....rRRkfyffyfkRRr....", "....rRRkyfyyfykRRr....", "....rRyRkkkkkkRyRr....", "....orRRRRRRRRRRro....", "...23orrrrrrrrrro32...", "..234.oOOooooOOo.432..", "..23...12344321...32..", ".O3O...12344321...O3O.", ".232..23.1221.32..232.", "2322.234......432.2232", "1111.1111....1111.1111"], ["......oOOyyyyOOo......", ".....oOyOOOOOOyOo.....", ".....rRRRRRRRRRRr.....", "....rReeRRRRRRRRRr....", "....rRyRkkkkkkRyRr....", "....rRRkyfyyfykRRr....", "....rRRkfyffyfkRRr....", "....rRyRkkkkkkRyRr....", "....orRRRRRRRRRRro....", "...23orrrrrrrrrro32...", "..234.oOOooooOOo.432..", "..23...12344321...32..", ".O3O...12344321...O3O.", ".232..23.1221.32..232.", "2322.234......432.2232", "1111.1111....1111.1111"]];

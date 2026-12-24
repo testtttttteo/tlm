@@ -31,7 +31,7 @@ const CLASICOS = {   // eje: columna del centro del cuerpo (para que no salte al
   driiar:  { eje: 15, cara: [4, -2], alto: 5, arma: 'hala', mano: [23, 0], lanza: [23, 4] },
   // filo: arma que gira en la mano · agarre por pose [columna, alto desde el suelo] · reposo: ángulo quieto
   vatrius: { eje: 16, cara: [6, -3], alto: 3, filo: 'rapiera', agarre: { q: [25, 11], golpe: [30, 14], x: [25, 11] }, reposo: 0.5 },
-  gaia:    { eje: 15, cara: [5, -2], alto: 6, filo: 'varitaGaia', agarre: { q: [22, 13] }, reposo: -0.9, vuela: 1 },
+  gaia:    { eje: 15, cara: [5, -1], alto: 5, filo: 'varitaGaia', agarre: { q: [22, 12] }, reposo: -0.9, vuela: 1 },
   zeal:    { eje: 21, cara: [11, -3], alto: 5 },
 };
 for (const k in CLASICOS) if (aBase(k)) delete CLASICOS[k];   // interruptor de modelos.js

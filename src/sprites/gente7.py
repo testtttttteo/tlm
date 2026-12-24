@@ -99,7 +99,7 @@ def lei(fr=0,pose='q',blink=False):
     if gol: br(g,C+3,16,C+8,16,S,1,1.4,1.2); stamp(g,["n1m","nnm"],C+8,15); br(g,C-3,16,C-5,19,S,2,1.4,1.2); mano(C-6,19)
     else: br(g,C+3,16,C+5,19,S,1,1.4,1.2); mano(C+5,19); br(g,C-3,16,C-5,19,S,2,1.4,1.2); mano(C-6,19)
     stamp(g,["cBBBBcc","BcBBBBc",".bbBbb."],C-3,13)
-    stamp(g,["...nnnnn...","cBnnn1Bnnn.","Bcnn1nnBnnn","nnn1nnnnnnn","nnnmmpmpppn","nnmmpppppp.","nnmkkppkkp.","nnmpqkmqkp.","nmmmpppppm.","cmn1nnnn1n.",".Wnnnnnnn..","...nnnnn..."],C-5,2)
+    stamp(g,["...nnnnn...","cBnnn1Bnnn.","Bcnn1nnBnnn","nnn1nnnnnnn","nnnmmpmpppn","nnmmpppppp.","nnmkkppkkp.","nnmckppkcp.","nmmmpppppm.","cmn1nnnn1n.",".Wnnnnnnn..","...nnnnn..."],C-5,2)
     if blink: stamp(g,["mp","kk"],C-2,8); stamp(g,["mp","kk"],C+2,8)
     if gol: inclina(g,2,21)
     return corta(g,(23,24))

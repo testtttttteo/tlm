@@ -2,6 +2,7 @@
 import json
 from base import *
 import gente7
+import gente10 as G10
 CH['s'],CH['S'],CH['z'],CH['Z']='#f0c39c','#c98862','#fbe2cb','#dba98f'
 B=json.load(open('filas.json')); PX,PY=9,6
 OSC={'P':'p','p':'m','q':'4','4':'3','3':'2','2':'1','1':'n','n':'n','W':'w','m':'W','w':'w','G':'g','l':'G','g':'g','R':'r','e':'R','r':'r','B':'b','c':'B','b':'b','F':'E','H':'F','E':'E','D':'A','I':'D','A':'A','O':'o','y':'O','o':'w','f':'R','J':'j','u':'J','j':'j','M':'N','h':'M','N':'N','v':'I','s':'S','S':'W','z':'Z','Z':'S'}
@@ -16,14 +17,14 @@ def limpia(n,fr=0,cara=None,q=None,suave=True,piel=None,semilla=1):
     if piel:
         for y in range(H):
             for x in range(W):
-                if R[y][x] in piel and (len(piel)<9): R[y][x]=piel[R[y][x]]
+                if R[y][x] in piel and (n!='henrik' or en(y,x)): R[y][x]=piel[R[y][x]]
     if suave:
         C=[r[:] for r in R]
         for y in range(H):
             for x in range(W):
                 if C[y][x]=='k' and not en(y,x):
                     v=[C[y+j][x+i] for i,j in N4 if 0<=y+j<H and 0<=x+i<W and C[y+j][x+i] not in '.k']
-                    if v: c=max(sorted(set(v)),key=v.count); R[y][x]=OSC.get(c,'n') if OSC.get(c)!=c else 'k'
+                    if v: c=max(sorted(set(v)),key=v.count); d=OSC.get(c,'n'); d=OSC.get(d,'n'); R[y][x]=d if d!=c else 'k'   # Seba (24-12): la linea de adentro, dos tonos mas oscura: antes se perdian los bordes
     # volumen
     C=[r[:] for r in R]; vis=set()
     for y in range(H):
@@ -94,6 +95,8 @@ def base(n,fr=0,q=None):
     if fr:
         b=limpia(n,fr,c,piel=p); a=[b[y] if B[n][fr][y]!=B[n][0][y] else a[y] for y in range(len(a))]
     return L(a)
+def cabeza(s,R):   # reemplaza la cabeza del original, sin tocar el cuerpo
+    s.borra(0,0,s.W-1,len(R)-2); return s.st(R,0,0)
 def nigromante(fr,p):
     s=base('nigromante',fr)
     if p=='golpe': s.inclina(1,18)
@@ -184,12 +187,12 @@ def maya(fr,p):
     if p=='golpe': s.brazo(13,16,18,15,S,1.8,1.6).st(["zz"],20,15).inclina(1,14)
     return s.fin()
 def ronin(fr,p):
-    s=base('ronin',fr); K=["....R","...Rr","..eRr","..Rrr",".eRrR",".Rr.R","eR..r","R...."]
+    s=cabeza(base('ronin',fr),G10.RONIN); K=["....R","...Rr","..eRr","..Rrr",".eRrR",".Rr.R","eR..r","R...."]
     if p=='golpe': s.inclina(1,20).bajo(K,-3,14)
     if p=='x': s.bajo(K,-2,12)
     return s.fin()
 def henrik(fr,p):
-    s=base('henrik',fr)
+    s=cabeza(base('henrik',fr),G10.HENRIK_P if p=='p' else G10.HENRIK)
     if p=='golpe': s.inclina(1,19)
     if p=='x': s.bajo(["..O","..n",".On",".nn","On1","Onn",".O."],5,18)
     return s.fin()
@@ -198,11 +201,7 @@ def buki(fr,p):
     if p=='golpe': s.inclina(1,16).st(["kk","ke"],10,14)
     if p=='x': s.st(["krrk",".ee."],7,14)
     return s.fin()
-def anya(fr,p):
-    s=base('anya',fr,B['anya_x'][0] if p=='x' else B['anya_p'][0] if p=='p' else None); K=["...F","..FE","..FE",".FEE",".FEF","FEEF","FEEE",".FFF"]
-    if p=='golpe': s.inclina(1,18).bajo(K,-3,17)
-    if p=='x': s.bajo(K,-3,15).bajo([r[::-1] for r in K],20,17)
-    return s.fin()
+anya=G10.anya
 def clare(fr,p):
     s=base('clare',fr,B['clare_p'][0] if p=='p' else None)
     if p=='golpe': s.inclina(1,17)
