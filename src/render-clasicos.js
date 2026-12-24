@@ -31,7 +31,7 @@ const CLASICOS = {   // eje: columna del centro del cuerpo (para que no salte al
   driiar:  { eje: 15, cara: [4, -2], alto: 5, arma: 'hala', mano: [23, 0], lanza: [23, 4] },
   // filo: arma que gira en la mano · agarre por pose [columna, alto desde el suelo] · reposo: ángulo quieto
   vatrius: { eje: 16, cara: [6, -3], alto: 3, filo: 'rapiera', agarre: { q: [25, 11], golpe: [30, 14], x: [25, 11] }, reposo: 0.5 },
-  gaia:    { eje: 15, cara: [5, -2], alto: 6, filo: 'varitaGaia', agarre: { q: [22, 13], x: [25, 19] }, reposo: -0.9, vuela: 1 },
+  gaia:    { eje: 15, cara: [5, -2], alto: 6, filo: 'varitaGaia', agarre: { q: [22, 13] }, reposo: -0.9, vuela: 1 },
   zeal:    { eje: 21, cara: [11, -3], alto: 5 },
 };
 for (const k in CLASICOS) if (aBase(k)) delete CLASICOS[k];   // interruptor de modelos.js
@@ -70,14 +70,14 @@ class ClasicosRender {
   }
   dibujaClasico(p, heroe, cx, cy, izq, moviendo, sw, sube, ang, gira) {
     const g = this.g, T = this.time, neph = heroe === 'driiar' && !!(p.f2 & 8192), C = CLASICOS[heroe], fr = moviendo ? 1 + (Math.floor(T * 6) % 2) : 0, ges = this.clGesto(p, heroe), pega = sw && sw.t > 0;
-    let k = heroe, pose = 'q', eje = C.eje;
+    let k = heroe, pose = 'q', eje = C.eje, act = false;   // Seba (24-12): nadie sube los brazos ni abre las piernas; al usar magia brilla el arma
     if (neph) { k = 'neph'; eje = 20; if (pega) pose = 'golpe'; }
-    else if (heroe === 'beast') pose = ges && ges.s === 1 ? 'arriba' : pega || (ges && ges.s === 0) ? 'zarpa' : 'q';
-    else if (heroe === 'ash') { if (Math.floor(T * 7 + (p.x || 0) * 0.01) % 2) k = 'ashB'; pose = p.f2 & 268435456 ? 'patada' : pega ? ((this.ashCombo || 0) % 3 === 0 ? 'patada' : 'golpe') : ges && ges.s !== 3 ? 'alza' : 'q'; }
+    else if (heroe === 'beast') pose = pega || (ges && ges.s !== 3) ? 'zarpa' : 'q';
+    else if (heroe === 'ash') { if (Math.floor(T * 7 + (p.x || 0) * 0.01) % 2) k = 'ashB'; pose = p.f2 & 268435456 ? 'patada' : pega ? ((this.ashCombo || 0) % 3 === 0 ? 'patada' : 'golpe') : 'q'; }
     else if (heroe === 'vatrius') pose = pega ? 'golpe' : ges && ges.s !== 3 ? 'x' : 'q';
     else if (heroe === 'gaia') pose = (p.f2 & 34) || (ges && ges.s !== 3) ? 'x' : 'q';
     else if (heroe === 'zeal') pose = ges ? (ges.s === 3 ? 'golpe' : 'x') : 'q';   // las alas se abren al usar su magia
-    else if (pega || gira || (ges && !(heroe === 'driiar' && ges.s === 3))) pose = 'x';
+    else if (pega || gira || (ges && !(heroe === 'driiar' && ges.s === 3))) act = true;
     const quieto = pose === 'q' && !fr && !neph && (T + (p.x || 0) * 0.013) % 3.7 < 0.13;
     const img = clCuerpo(k, quieto ? 'p0' : pose + fr)[izq ? 'izq' : 'der'], W = img.width, H = img.height;
     const lx = Math.round(cx) - (izq ? W - eje : eje), suelo = Math.round(cy) + 9 - sube - (C.vuela ? 4 + Math.round(Math.sin(T * 2.4)) : 0), ly = suelo - H, X = (x) => lx + (izq ? W - 1 - x : x);   // los pies y el centro del cuerpo quedan fijos
@@ -92,15 +92,15 @@ class ClasicosRender {
       g.drawImage(img, lx, ly); g.drawImage(a, hx - (a.width >> 1), hy - (a.height >> 1)); return;
     }
     if (C.arma && !neph) {
-      const a = clArma(C.arma)[izq ? 'izq' : 'der'], [mx, alza] = pose === 'x' ? C.lanza : C.mano, ax = X(mx) - (a.width >> 1), ay = suelo - a.height - alza;
+      const a = clArma(C.arma)[izq ? 'izq' : 'der'], [mx, alza] = C.mano, ax = X(mx) - (a.width >> 1), ay = suelo - a.height - alza;
       if (C.brillo) {
-        const [dy, col] = C.brillo, luz = pose === 'x' ? 0.55 : 0.2 + 0.07 * Math.sin(T * 3), bx = heroe === 'monh' ? ax + (izq ? 2 : a.width - 3) : X(mx), by = ay + dy;
-        g.globalAlpha = luz; this.bolaPixel(bx, by, pose === 'x' ? 6 : 4, PALETA[col]); g.globalAlpha = this.alphaPj || 1;
+        const [dy, col] = C.brillo, luz = act ? 0.55 : 0.2 + 0.07 * Math.sin(T * 3), bx = heroe === 'monh' ? ax + (izq ? 2 : a.width - 3) : X(mx), by = ay + dy;
+        g.globalAlpha = luz; this.bolaPixel(bx, by, act ? 6 : 4, PALETA[col]); g.globalAlpha = this.alphaPj || 1;
       }
       g.drawImage(a, ax, ay);
     }
     g.drawImage(img, lx, ly);
-    if (heroe === 'biteroi') this.bombaClasica(X(pose === 'x' ? 24 : 26), suelo - (pose === 'x' ? 22 : 9), izq, ges && ges.s === 3 && ges.k > 0.45, (p.pas || 0) >= 8388608);
+    if (heroe === 'biteroi') this.bombaClasica(X(26), suelo - 9, izq, ges && ges.s === 3 && ges.k > 0.45, (p.pas || 0) >= 8388608);
     if (heroe === 'ash' && (pose === 'golpe' || pose === 'patada')) this.llama(X(pose === 'golpe' ? 28 : 28), suelo - (pose === 'golpe' ? 9 : 5), 0.5, 'rojo', 3);
     if (heroe === 'ash') for (let i = 0; i < 2; i++) { const q = (T * 1.3 + i / 2) % 1; g.globalAlpha = (1 - q) * (this.alphaPj || 1); g.fillStyle = i ? PALETA.oro2 : PALETA.antorcha; g.fillRect(X(11 + i * 5) + Math.round(Math.sin(T * 5 + i * 3)), ly + 3 - Math.round(q * 7), 1, 1); g.globalAlpha = this.alphaPj || 1; }   // chispas del pelo
   }

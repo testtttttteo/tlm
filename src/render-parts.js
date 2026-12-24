@@ -48,7 +48,7 @@ class PartsRender {
     if (pega && Math.abs(Math.cos(sw.a || 0)) > 0.25) izq = Math.cos(sw.a) < 0;
     const lengua = swT === 'lenguaParts' || (this.vistaZonas || []).some(z => z.kind === 'lenguaParts' && z.owner === p.id);
     const paso = moviendo ? Math.floor(T * 5) % 3 : 0;
-    const pose = carga ? 'gordo' + paso : lengua ? 'agacha' : canal ? 'flex' : (swT === 'ganchoParts' || (b & 8)) ? 'golpe' : 'base' + paso;
+    const pose = carga ? 'gordo' + paso : lengua ? 'agacha' : (swT === 'ganchoParts' || (b & 8)) ? 'golpe' : 'base' + paso;
     const img = partsCuerpo(pose)[izq ? 'izq' : 'der'], W = img.width;
     const lx = Math.round(cx) - (izq ? W - PARTS_ANCLA : PARTS_ANCLA), ly = Math.round(cy) + 8 - 36 - sube;   // el torso queda fijo al girar y al caminar
     if (canal) { g.globalAlpha = 0.5 + 0.3 * Math.sin(T * 20); this.ring(Math.round(cx), ly + 24, 18, PALETA.acero2, 1, 2); g.globalAlpha = 1; }

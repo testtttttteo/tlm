@@ -1,9 +1,9 @@
 // eje: columna del centro · alto: cuánto sube la barra · mano: [columna, fila] del arma según la pose · cara: esquina del retrato
 const T2 = {
-  kiro:     { eje: 16, alto: 2, cara: [5, -3], mano: { q: [24, 17], golpe: [27, 14], x: [24, 17] } },
+  kiro:     { eje: 16, alto: 2, cara: [5, -3], mano: { q: [24, 17], golpe: [27, 14] } },
   tenebris: { eje: 17, alto: 3, cara: [7, -1], mano: { q: [23, 20] } },
-  trelgon:  { eje: 19, alto: 4, cara: [8, 1], mano: { q: [28, 19], golpe: [34, 16], alza: [29, 5], raiz: [30, 22] } },
-  rasho:    { eje: 19, alto: 4, cara: [8, -2], mano: { q: [27, 19], golpe: [30, 14], alza: [28, 5] } },
+  trelgon:  { eje: 19, alto: 4, cara: [8, 1], mano: { q: [28, 19], golpe: [34, 16], alza: [28, 19], raiz: [30, 22] } },
+  rasho:    { eje: 19, alto: 4, cara: [8, -2], mano: { q: [27, 19], golpe: [30, 14] } },
 };
 const TAM_T = [1, 1.17, 1.34, 1.5];   // Trelgon crece de a pasos con el Sobrecrecimiento
 for (const [k, C] of Object.entries({ ...T2, rin: { cara: [7, -2] } })) {

@@ -6,11 +6,7 @@ def rin(fr=0,pose='q',blink=False):
     """esgrimista de la corte: casaca marfil con charreteras, media capa magenta al hombro, cola alta con lazo, guantes y botas altas"""
     g=grid(38,27); o=F[fr]; X=13; lun=pose=='estocada'
     B=["qPPP","NMMN","nNNn","nNNn","knnk"]
-    if lun:
-        limb(g,X+3,18.5,X-2,22.5,1.7,1.4,['p','P','q'],1,tex=0); stamp(g,["nNM.","knNN","kkk."],X-6,23)
-        limb(g,X+7,18.5,X+11.5,20.5,1.8,1.5,['p','P','q'],2,tex=0); stamp(g,["MMN.","NNn.","nNn.","knnk"],X+10,22)
-    else:
-        for x,d in((X+1,o[0]),(X+6,o[1])): stamp(g,B,x,21+d)
+    for x,d in((X+1,o[0]),(X+6,o[1])): stamp(g,B,x,21+d)
     # media capa sobre el hombro de atrás
     C=["..NMM..",".NMhMM.",".NMMMM.","NMMMMN.","NMhMMN.","NMMMNN.","NMMMN..","nNMMN..","nNMNN..",".nNNn..","..yOy.."] if not lun else ["....NMMM","..NNMhMM",".NMMMMM.","NMhMMMN.","NMMMNN..","nNNNn...","yOyn...."]
     stamp(g,C,X-4 if not lun else X-7,11 if not lun else 10)
@@ -18,7 +14,7 @@ def rin(fr=0,pose='q',blink=False):
     stamp(g,["...qMMq...",".yqqhMqq4.","yOqqMqqqyO",".qqyqqyq4.",".4qqqqq43.","..qyqqy4..","..NOyyON..",".qqqMNq44.","qqqPNNPq44","qqP....443",".4......3."],X,11)
     S=['4','q','q']
     if lun:
-        limb(g,X+1,13,X-4,11,1.7,1.4,['3','4','q'],1,tex=0); stamp(g,["PP","qP"],X-7,9)
+        limb(g,X+1,13.5,X-.5,16.5,1.7,1.4,['3','4','q'],1,tex=0); stamp(g,["MM","NM"],X-1,17)
         limb(g,X+9,13.5,X+14,13.5,1.7,1.5,S,2,tex=0); stamp(g,["NMq","MMq","NM."],X+14,12)
     elif pose=='saluda':
         limb(g,X+1,13.5,X+1,17,1.7,1.4,['3','4','q'],1,tex=0); stamp(g,["MM","MN"],X,18)
@@ -138,15 +134,9 @@ def rasho(fr=0,pose='q',blink=False):
     # torso: manto azul cruzado sobre el pecho
     stamp(g,["...ppPp...",".cPpppPpm.","cBpPppPppm","BBBpmmpPpm","bBBBppmpm.",".bBcBBpmm.",".yOyyOyOy.","..bBBcBb..","..bBbBBb.."],X+1,12)
     S=['m','p','P']; M=['W','m','p']; f=lambda x,y: stamp(g,["yOy","OyO"],x,y)
-    if pose=='q':
-        limb(g,X+2,14,X-1,18,1.9,1.6,S,1,tex=0); f(X-3,18); stamp(g,["pp"],X-2,20)
-        limb(g,X+10,14,X+13,17,1.9,1.6,M,2,tex=0); f(X+12,17); stamp(g,["pm"],X+13,19)
-    elif pose=='golpe':
-        limb(g,X+2,14,X-2,16,1.9,1.6,S,1,tex=0); f(X-5,15); stamp(g,["pp"],X-6,17)
-        limb(g,X+10,14,X+14,14,1.9,1.6,['m','p','p'],2,tex=0); stamp(g,["yOp","Oyp","yOm"],X+15,13)
-    else:
-        limb(g,X+2,14,X-2,9,1.9,1.6,S,1,tex=0); f(X-4,6); stamp(g,["p.p","ppm"],X-4,4)
-        limb(g,X+10,14,X+14,9,1.9,1.6,M,2,tex=0); f(X+13,6); stamp(g,["p.p","ppm"],X+13,4)
+    limb(g,X+2,14,X-1,18,1.9,1.6,S,1,tex=0); f(X-3,18); stamp(g,["pp"],X-2,20)
+    if pose=='golpe': limb(g,X+10,14,X+14,14,1.9,1.6,['m','p','p'],2,tex=0); stamp(g,["yOp","Oyp","yOm"],X+15,13)
+    else: limb(g,X+10,14,X+13,17,1.9,1.6,M,2,tex=0); f(X+12,17); stamp(g,["pm"],X+13,19)
     stamp(g,["bBc","bBB",".bB"],X,13)   # hombro del manto
     H=[["....y.....y...","..y.yy...yy...","..yyqy.y.yqy.y",".yyqqyyyyqyyyy","..yyyqyyqyyyO.",".yOyyyyyyyOyO.","yyOpyppypyOO..",".yOppppppppO..","..OWWppWWppO..","..OcqppcqpmO..","...ppppppmm...","...ppPmppm....","....pmmmm....."],
        ["...y......y...","..yy.y...yyy..",".y.yqyy.yyqy..","..yyqqyyyqyyy.",".yyyyqyyqyyyyO",".yOyyyyyyyOyO.",".yOpyppypyOOy.",".yOppppppppO..","..OWWppWWppO..","..OcqppcqpmO..","...ppppppmm...","...ppPmppm....","....pmmmm....."]][1 if fr==1 else 0]

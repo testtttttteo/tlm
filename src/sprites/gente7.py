@@ -19,7 +19,6 @@ def lire(fr=0,pose='q',blink=False):
     pies(g,C-4,C+1,["zzs.","GGg.","WWm.","wWWm","wwww"],["zzS.","GGg.","WWm.","wWWm","wwww"],fr)
     stamp(g,["..gGGGGg..",".gGlGGlGGg","gGlGBBBGGg","GGbBcBBbGg",".gbBcBBbg.","..wWOyWw..",".gBBcBBBb.","gbBbBcBbBg",".g.bBb.bg."],C-5,14)
     if gol: br(g,C+3,16,C+9,15,['Z','s','z']); stamp(g,["wW","zz"],C+9,14); br(g,C-3,16,C-6,14,['Z','s','z'],2); stamp(g,["zz.","Wwz"],C-5,12)
-    elif x: br(g,C+4,16,C+8,11,['Z','s','z']); stamp(g,[".z","zz","wW"],C+8,8); br(g,C-4,16,C-7,19,['Z','s','z'],2); stamp(g,["wW","zz"],C-8,20)
     else: br(g,C+4,16,C+6,20,['Z','s','s']); stamp(g,["wW","zz"],C+6,20); br(g,C-4,16,C-6,20,['Z','s','z'],2); stamp(g,["wW","zz"],C-7,20)
     stamp(g,["....OyyyyO....","..OyyqqyyyyO..",".OyyqyyyyyyyO.",".yyqyyyyqyyyy.","OyGlyGyGlyGlyO","OylGOyOlGOyGOy","OyOOzzzzOzzzO.","zZOzkkzzzkkzy.",".zZzqGzzzqGzO.","OZOzzzzzzzzzy.","Oy.Zzzz1zzzO..",".yo.Zzeezz.y.."] if 0 else
       ["....OyyyyO....","..OyyqqyyyyO..",".OyyqyyyyyyyO.",".yyqyyyyqyyyy.","OyGlyGyGlyGlyO","OylGOyOlGOyGOy","OyOOzzzzOzzzO.","zZOzkkzzzkkzy.",".zZzqGzzzqGzO.","OZOzzzzzzzzzy.","Oy.ZzzeezzzO..",".yo.ZZzzZ..y.."],C-7,2)
@@ -31,15 +30,11 @@ def takichi(fr=0,pose='q',blink=False):
     g=nuevo(); gol=pose=='golpe'; x=pose=='x'
     K=["..nnnnnnnn..",".nnn1nnnnnn.","nnn1nnnnnnnn","nn1nnnnnn1nn","nn1nnnnnn1nn","nn1nnnnnnn1n","nnnnnnnnnnnn","nvn.nn.nnnvn","n..n..n..n.n"] if not gol else ["....nnnnnnn","..nnnn1nnnn","nnnnn1nnnnn","nn1nn1nnnn.","n.nnnnnn...","nvn.nn.....",".n.n......."]
     stamp(g,[r.replace('n','A').replace('1','D') for r in K],C-6 if not gol else C-11,15)
-    if gol:
-        limb(g,C-1,22,C-6,27,1.9,1.5,['w','W','1'],1,tex=0); stamp(g,["wWn","www"],C-9,28)
-        limb(g,C+2,22,C+7,25,1.9,1.5,['w','1','2'],2,tex=0); stamp(g,["n1n.","wWW.","wWWm","wwww"],C+6,26)
-    else: pies(g,C-4,C+1,["n1n.","n2n.","wWm.","wWWm","wwww"],["n1n.","n2n.","wWm.","wWWm","wwww"],fr)
+    pies(g,C-4,C+1,["n1n.","n2n.","wWm.","wWWm","wwww"],["n1n.","n2n.","wWm.","wWWm","wwww"],fr)
     stamp(g,["..vnnnnv..",".n2vnnv2n.",".12v33v21.",".122vv221.","..1v22v1..","..DvIBvD..",".n1D22D1n.",".nD1nn1Dn.","..n....n.."],C-5,14)
     S=['n','1','2']
     def mano(xx,yy): stamp(g,["qPq","zzZ"],xx,yy)
     if gol: br(g,C+4,16,C+8,17,S); mano(C+8,16); br(g,C-3,16,C+3,19,S,2); mano(C+3,19)
-    elif x: br(g,C+4,16,C+7,14,S); mano(C+7,12); br(g,C-4,16,C-7,14,S,2); mano(C-9,12)
     else: br(g,C+4,16,C+6,19,S); mano(C+5,19); br(g,C-4,16,C-6,19,S,2); mano(C-8,19)
     stamp(g,["......AAA.....","....AADAAA....","...ADIAvAAA...","..ADIAAvAAAA..",".AADAAAAAAAAA.",".ADAAkkkkkkAA.",".ADAk34k43kkAA",".ADAzz4zz4zzA.",".ADAkkzezkkzA.",".AAzzvzezzvzA.",".AAZzzzzzezzA.","..AAZzZzzzzA..","...AAAZzzA....","....vAAAAv...."],C-7,1)
     if blink: stamp(g,["zz"],C-3,9); stamp(g,["zz"],C+2,9)
@@ -61,7 +56,6 @@ def jurgen(fr=0,pose='q',blink=False):
     S=['w','W','m']
     def mano(xx,yy): stamp(g,["OOO","sss","Sss"],xx,yy)
     if gol: br(g,C+7,18,C+10,19,S,1,2.6,2.2); mano(C+10,18); br(g,C-7,18,C-2,22,S,2,2.6,2.1); mano(C-2,21)
-    elif x: br(g,C+7,18,C+11,14,S,1,2.6,2.2); mano(C+10,10); br(g,C-7,18,C-9,22,S,2,2.6,2.1); mano(C-11,22)
     else: br(g,C+7,18,C+9,21,S,1,2.6,2.2); mano(C+8,22); br(g,C-7,18,C-9,22,S,2,2.6,2.1); mano(C-10,22)
     stamp(g,["R.","RR","rR"],C-9,15); stamp(g,[".R","RR","Rr"],C+8,15)
     stamp(g,[".....aaaaaa.....","...aaddddddaa...","..adddOddOddda..","..wwwwwwwwwwww..",".wOOOOwwOOOOww..",".wOcBOWWOcBOw...",".aOBbOddOBbOda..",".aaOOasssOOsad..","..aakkssskkSda..","..dSqBsSsqBsSd..",".adsssSeessssda.",".adddddSSdddddda","aaddaddddddaddda","aadddakkkkadddda",".addddaddadddda.",".aaddaddddaddaa.","..aadaddddadaa..","...aOyaddaOya...","...addaddadda...","....da.aa.da...."],C-8,3)
@@ -85,7 +79,6 @@ def vario(fr=0,pose='q',blink=False):
     S=['N','M','M']
     def mano(xx,yy): stamp(g,["yOy","qqq","4qq"],xx,yy)
     if gol: br(g,C+4,16,C+9,15,S); stamp(g,["yqq","Oqq","y.q"],C+9,14); br(g,C-4,16,C-6,19,S,2); mano(C-8,19)
-    elif x: br(g,C+4,16,C+9,12,S); mano(C+9,9); br(g,C-4,16,C-9,12,S,2); mano(C-11,9)
     else: br(g,C+4,16,C+6,19,S); mano(C+6,19); br(g,C-4,16,C-6,19,S,2); mano(C-8,19)
     stamp(g,[".....y..nnn......","..y..y.nnnnnn....","...y.yynn1nnnn...","....yyyynnn1nnn..",".yy.yOyyqqqqqn1n.","...yOyyyyqqqqqnn.","..yyOyyyyqqqqq4n.","yyyOykkyyqkkqq4n.","..yOykkyyqkkqq4n.",".yyOykkyyqkkqq4n.","y..OOyyyyqqqqq4n.",".y.yOkyyyqqkq4n..","..y.OOkkkkkq44n..",".y..yOOyyqq44n...","...y.y.OO44......"],C-9,0)
     if x: stamp(g,["ykkkkkkq",".ykeekq."],C-4,11)
@@ -98,17 +91,12 @@ def lei(fr=0,pose='q',blink=False):
     stamp(g,["cBc.","BcBc","c..B"],C-13,15) if 0 else None
     if gol: stamp(g,["...cB","cBBcc",".cb.."],C-10,16)
     else: stamp(g,["....cc","..cBBc","cBBb..",".cb..."],C-10,14)
-    if gol:
-        limb(g,C-2,22,C-7,26,2.6,2,['n','n','1'],1,tex=.2); stamp(g,["cBc","mm."],C-10,27)
-        limb(g,C+2,22,C+7,26,2.8,2.2,['n','1','2'],2,tex=.2); stamp(g,["cBc.","mmmm"],C+6,28)
-    else:
-        pies(g,C-6,C,["..nnnn","nn1nnn","n1nnnn","n1nnn.",".cBc..",".mmm.."],["nnnn..","nnn1nn","nnnn1n",".nn1nn","..cBc.","..mmmm"],fr)
+    pies(g,C-6,C,["..nnnn","nn1nnn","n1nnnn","n1nnn.",".cBc..",".mmm.."],["nnnn..","nnn1nn","nnnn1n",".nn1nn","..cBc.","..mmmm"],fr)
     stamp(g,["..mppm..",".nnmmnn.",".n1nn1n.","..nn1n..","..Wmpm..","..mWmm..",".cBcBBc.",".BbBcBb.",".nn1nnn."],C-4,14)
     stamp(g,["Bc","cB",".c"],C-5,20)
     S=['W','m','m','p']
     def mano(xx,yy): stamp(g,["n1n","nn1",".mm"],xx,yy)
-    if gol: br(g,C+3,16,C+8,16,S,1,1.4,1.2); stamp(g,["n1m","nnm"],C+8,15); br(g,C-3,16,C-7,13,S,2,1.4,1.2); stamp(g,["mm.","n1n"],C-9,11)
-    elif x: br(g,C+3,16,C+7,12,S,1,1.4,1.2); stamp(g,[".mm","n1n","nn."],C+7,9); br(g,C-3,16,C-7,12,S,2,1.4,1.2); stamp(g,["mm.","n1n",".nn"],C-9,9)
+    if gol: br(g,C+3,16,C+8,16,S,1,1.4,1.2); stamp(g,["n1m","nnm"],C+8,15); br(g,C-3,16,C-5,19,S,2,1.4,1.2); mano(C-6,19)
     else: br(g,C+3,16,C+5,19,S,1,1.4,1.2); mano(C+5,19); br(g,C-3,16,C-5,19,S,2,1.4,1.2); mano(C-6,19)
     stamp(g,["cBBBBcc","BcBBBBc",".bbBbb."],C-3,13)
     stamp(g,["...nnnnn...","cBnnn1Bnnn.","Bcnn1nnBnnn","nnn1nnnnnnn","nnnmmpmpppn","nnmmpppppp.","nnmkkppkkp.","nnmpqkmqkp.","nmmmpppppm.","cmn1nnnn1n.",".Wnnnnnnn..","...nnnnn..."],C-5,2)
@@ -135,9 +123,7 @@ def aethar(fr=0,pose='q',blink=False):
             if g[y][i]!='.' and (i+fr*2)%5==0: g[y][i]='.'
         if g[27][i]!='.' and abs(i-C)>3: g[27][i]='O' if i%3 else 'y'
     S=['w','W','m','p']
-    if x:
-        if pose=='golpe': br(g,C+6,17,C+12,17,S,1,2.3,3); stamp(g,["yB.","ycB","yB."],C+14,16); br(g,C-6,16,C-8,21,S,2,2.2,2.7); stamp(g,["OyO","cBc"],C-9,23)
-        else: br(g,C+6,17,C+12,12,S,1,2.4,3); stamp(g,["c.c","BcB",".B."],C+12,8); br(g,C-6,17,C-12,12,S,2,2.4,3); stamp(g,["c.c","BcB",".B."],C-14,8)
+    if pose=='golpe': br(g,C+6,17,C+12,17,S,1,2.3,3); stamp(g,["yB.","ycB","yB."],C+14,16); br(g,C-6,16,C-8,21,S,2,2.2,2.7); stamp(g,["OyO","cBc"],C-9,23)
     else:
         br(g,C+6,16,C+8,21,S,1,2.2,2.7); stamp(g,["OyO","cBc"],C+7,23); br(g,C-6,16,C-8,21,S,2,2.2,2.7); stamp(g,["OyO","cBc"],C-9,23)
     stamp(g,["......WW.......","....WWmpW......","...WmppmmW.....","..WmpmmmmmW....",".WmpmWWWWmmW...",".WmmkkkkkkmWw..","WmpkkkkkkkkmWw.","WmmkkkkkkkkmWw.","Wmpkccknccknmw.","WmmkcqkkcqkmWw.","WmpkkkkkkkkmWw.",".WmmkkkkkkmWww.","..WmpykkypmWw..","...WWqmmqWWw..."],C-7,2)
@@ -153,7 +139,6 @@ def pippin(fr=0,pose='q',blink=False):
     S=['n','n','1']
     def mano(xx,yy): stamp(g,["yOy","n1n",".nn"],xx,yy)
     if gol: br(g,C+4,16,C+8,15,S); stamp(g,["On1","ynn"],C+8,14); br(g,C-4,16,C-6,20,S,2); mano(C-7,20)
-    elif x: br(g,C+4,16,C+8,11,S); stamp(g,["n1n","nn.","yOy"],C+7,8); br(g,C-4,16,C-9,14,S,2); stamp(g,["n1","nn","Oy"],C-11,12)
     else: br(g,C+4,16,C+7,18,S); mano(C+7,17); br(g,C-4,16,C-6,20,S,2); mano(C-7,20)
     stamp(g,["nn","1nn","n1n"],C-6,12); stamp(g,[".nn","nn1","n1n"],C+3,12)
     stamp(g,["....nnnn.nnn....","...nn1nnnn1nn...","...n12nnnnnnn...","...n1nnnnnnnn...","...yyyOyyyyOO...","..nOOOoOOOOoOn..","nn11nnnnnnnn1nn.",".nnn111111nnnnnn","...nkkkkkkkkn...","...nSsssSsssn...","....SskssskS....","....nSqkkqSn....",".....nSSSn......"],C-8,2)
@@ -166,9 +151,8 @@ def bambaa(fr=0,pose='q',blink=False):
     stamp(g,["4q4..","q4q4.",".q4q.",".4q4.","..q4.","..4.."],C-7,14)
     S=['W','m','m','p']
     if pose=='golpe': br(g,C-6,18,C-9,20,S,2,2,1.6); br(g,C+5,18,C+10,14,S,1,2,1.6); stamp(g,["OyO","mpm"],C+10,12)
-    elif x: br(g,C-6,18,C-10,14,S,2,2,1.6); br(g,C+5,18,C+9,14,S,1,2,1.6); stamp(g,["OyO","mpm"],C+9,12)
     else: br(g,C-6,18,C-9,20,S,2,2,1.6); br(g,C+5,18,C+9,18,S,1,2,1.6); stamp(g,["OyO","mpm"],C+9,17)
-    ox,oy=(C-15,10) if pose=='x' else (C-14,18)
+    ox,oy=(C-14,18)
     stamp(g,["1GlGlG1.","12GGG21p",".12221.p",".1nnn1..","..111..."],ox,oy)
     stamp(g,["A............A.","DA..........AD.","IDA........ADI.",".DDAADDDDAADD..","..DIDDDIDDDD...","..ADDIDDDIDA...",".ADDDDDDDDDDA..",".OmOqOmOqOmOA..","..q4qmmmmmq.q..",".q4qmkkmkkmq...",".4q4mqvmqkmq4..","..qmmmmpWmmm...",".q4mWmppWWmW...",".4q4qqmkkqm4...","..q4q4qqq4q....","...4q4q4q4.....",".....q4q......."],C-8,1)
     if x: stamp(g,["kkkk","keek"],C-1,14)

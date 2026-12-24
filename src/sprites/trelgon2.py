@@ -49,9 +49,8 @@ def trelgon(fr=0,pose='q'):
         stamp(g,CUERPO[:H-d],OX+dx,1+d-(1 if pose!='raiz' else 0)+ (0 if pose=='raiz' else 0))
         if pose in('alza','raiz'): stamp(g,RUGE,OX+7+dx,1+d-(1 if pose!='raiz' else 0)+11)
     y=13+d
-    if pose=='q': stamp(g,BL_Q,OX+1,y); cuerpo(); stamp(g,BR_Q,OX+19,y)
+    if pose in('q','alza'): stamp(g,BL_Q,OX+1,y); cuerpo(); stamp(g,BR_Q,OX+19,y)
     elif pose=='golpe': stamp(g,BL_Q,OX+0,y-1); cuerpo(); stamp(g,BR_G,OX+20,y)
-    elif pose=='alza': stamp(g,BR_A,OX+20,y-8); cuerpo(); stamp(g,BL_P,OX+2,y)
     else: cuerpo(); stamp(g,BL_Q,OX+0,y+2); stamp(g,esp(BL_Q),OX+20,y+2)
     return rows(g)
 def epx(R):
@@ -71,12 +70,11 @@ def brotes(R,pose):
     """gigante: raíces enrolladas en los brazos y brotes en la melena"""
     g=[list(r) for r in R]; h=len(g)
     if pose!='raiz':
-        for (x0,y0,n) in((7,27,9),(7,31,9)) if pose!='alza' else():
+        for (x0,y0,n) in((7,27,9),(7,31,9)) :
             for i in range(n):
                 y=y0+(i//3); x=x0+i
                 if g[y][x]!='.': g[y][x]='W' if i%3 else 'm'; g[y+1][x]='w' if g[y+1][x]!='.' else '.'
     for x,y,s in((11,17,["l..",".lG",".W."]),(40,16,["..l","Gl.",".W."]),(24,0,["l.l",".W."]),(31,1,[".l","Gl","W."]),(25,33,["l.","WG"]),(13,24,["Gl","W."])):
-        if pose=='alza' and x==40: continue
         stamp(g,s,x,y)
     return rows(g)
 def gig(fr=0,pose='q'): return brotes(escala(trelgon(fr,pose),1.5),pose)

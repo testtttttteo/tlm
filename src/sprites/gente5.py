@@ -8,21 +8,11 @@ def inclina(g,n,pie,desde=0):   # el cuerpo se va hacia adelante con los pies cl
 def vatrius(fr=0,pose='q',blink=False):
     """vampiro joven y elegante: melena blanca recogida, camisa de seda vino con chorrera, pantalón negro y botas"""
     g=grid(32,25); o=F[fr]; X=10
-    if pose=='golpe':
-        limb(g,X+4,17,X+0,21,1.7,1.5,['n','1','1'],1,tex=0); stamp(g,["n11.","knnn"],X-3,22)
-        limb(g,X+7,17,X+11,20,1.7,1.5,['n','1','2'],2,tex=0); stamp(g,["n12.","n11.","knnn"],X+10,21)
-    else:
-        for x,d,c in((X+2,o[0],0),(X+6,o[1],1)): stamp(g,["1nn1" if c else "11n1","1nnn","O11n","n12n","n11n","knnk"],x,18+d)
+    for x,d,c in((X+2,o[0],0),(X+6,o[1],1)): stamp(g,["1nn1" if c else "11n1","1nnn","O11n","n12n","n11n","knnk"],x,18+d)
     stamp(g,["...4qq4...",".RRr44rRr.","eRRRq4RRrr","RRRr4qrRrr","RrRR33RrRr",".rRrrrRrr.","..nyOOyn..","..1nnnn1.."],X+1,10)
-    if pose=='q': 
-        limb(g,X+2,12.5,X+.5,16,2.3,2,['r','r','R','e'],1,tex=0); stamp(g,["4q4","PPp"],X-1,17)
-        limb(g,X+10,12.5,X+12,15,2.2,2,['r','r','R'],2,tex=0); stamp(g,["4P","qP","4p"],X+13,14)
-    elif pose=='golpe':
-        limb(g,X+2,12.5,X-2,10,2.2,2,['r','r','R','e'],1,tex=0); stamp(g,["PP.","4q4"],X-5,7)
-        limb(g,X+10,12.5,X+14,12.5,2.2,1.9,['r','R','R'],2,tex=0); stamp(g,["4P","qP","4p"],X+16,11)
-    else:
-        limb(g,X+2,12.5,X-1.5,10,2.2,2,['r','r','R','e'],1,tex=0); stamp(g,["PPp","P.p","4q4"],X-4,5)
-        limb(g,X+10,12.5,X+12,15,2.2,2,['r','r','R'],2,tex=0); stamp(g,["4P","qP","4p"],X+13,14)
+    limb(g,X+2,12.5,X+.5,16,2.3,2,['r','r','R','e'],1,tex=0); stamp(g,["4q4","PPp"],X-1,17)
+    if pose=='golpe': limb(g,X+10,12.5,X+14,12.5,2.2,1.9,['r','R','R'],2,tex=0); stamp(g,["4P","qP","4p"],X+16,11)
+    else: limb(g,X+10,12.5,X+12,15,2.2,2,['r','r','R'],2,tex=0); stamp(g,["4P","qP","4p"],X+13,14)
     stamp(g,["...4qqq44...","..qqqqqqq44.",".4qqq4qqqq43","4qqq4q4qq443","4q44PPq4P443","4q4PPPPPPp43","q43PRkPRkp3.","443PPPPPPp3.",".33pPmmPpp..",".4..pPPp....","43..........","4...........",".3.........."] ,X,0)
     if blink: stamp(g,["ppPpp"],X+4,6)
     if pose=='golpe': inclina(g,2,18)
@@ -43,12 +33,8 @@ def gaia(fr=0,pose='q',blink=False):
     stamp(g,V,X,12)
     for x,y,c in((X+1,20,'l'),(X+7,22,'v'),(X+4,24,'l'),(X+9,19,'v')): 
         if g[y][x]!='.': g[y][x]=c
-    if pose=='q':
-        limb(g,X+3,14,X+2.5,17,1.4,1.1,['3','4','q'],1,tex=0); stamp(g,["PP"],X+3,18)
-        limb(g,X+9,14,X+11,16,1.4,1.1,['3','4','4'],2,tex=0); stamp(g,["Pp"],X+12,16)
-    else:
-        limb(g,X+3,14,X-1,11,1.4,1.2,['3','4','q'],1,tex=0); stamp(g,["P.P","PPp"],X-4,8)
-        limb(g,X+9,14,X+13,12,1.4,1.2,['3','4','4'],2,tex=0); stamp(g,["Pp","Pp"],X+14,10)
+    limb(g,X+3,14,X+2.5,17,1.4,1.1,['3','4','q'],1,tex=0); stamp(g,["PP"],X+3,18)
+    limb(g,X+9,14,X+11,16,1.4,1.1,['3','4','4'],2,tex=0); stamp(g,["Pp"],X+12,16)
     A=pose!='q'
     stamp(g,["....gGGGg...","..gGGlGGGGg.",".gGlGGGGlGGg",".GGGGlGGGGGg","gGlGGPPGGGgg","gGGPPPPPPGgg","gGPPPPPPPPgg","GGPvqPPvqPgg" if A else "GGPkkPPkkPgg","GGPPPPPPPpgg",".GgPPmmPpgg.",".Gg.pPPp.gg."],X,1)
     stamp(g,["l.y.v.y.l"],X+1,3) ; stamp(g,["GlGvGyGlG"],X+1,3)   # corona de brotes
@@ -65,10 +51,7 @@ def zeal(fr=0,pose='q',blink=False):
     else: ala(g,X-3,10,1,False); ala(g,X+7,10,-1,False)
     for x,d in((X+2,o[0]),(X+6,o[1])): stamp(g,["AEEA","AEEE","nAAn","knnk"],x,22+d)
     stamp(g,["..AEqqEA..",".AEE4qEEA.","AEDE33EDEA","AEDEReEDEA","AEEEDEEEAA",".AEEDEEAA.",".yOoyyoOy.",".AEEAEEAA.","AEEDAEDEEA","AEEEAEEEAA"],X+1,12)
-    if ab:
-        limb(g,X+2,14.5,X-1,17,1.7,1.4,['A','E','F'],1,tex=0); stamp(g,["23","32","2."],X-3,17)
-        limb(g,X+10,14.5,X+13,12,1.7,1.4,['A','E','E'],2,tex=0); stamp(g,["3.3","332",".2."],X+13,8)
-    elif pose=='golpe':
+    if pose=='golpe':
         limb(g,X+3,15,X+4.5,18,1.6,1.3,['A','E','F'],1,tex=0); stamp(g,["33"],X+5,18)
         limb(g,X+10,15,X+14,14.5,1.7,1.4,['A','E','F'],2,tex=0); stamp(g,["4.4","433",".32"],X+15,13)
     else:
@@ -82,11 +65,7 @@ def zeal(fr=0,pose='q',blink=False):
 def kaio(fr=0,pose='q',blink=False):
     """golpeador joven de taller y taberna: chaleco de cuero azul, bufanda, antebrazos vendados hasta los nudillos y pantalón ancho amarrado"""
     g=grid(34,25); o=F[fr]; X=11; S=['m','p','P']; ve=["4q4","P4q"]
-    if pose in('der','izq'):
-        limb(g,X+4,18,X+1,21,2,1.6,['w','W','m'],1,tex=0); stamp(g,["4q4.","wWWw"],X-1,22)
-        limb(g,X+8,18,X+11,20.5,2,1.7,['w','W','m'],2,tex=0); stamp(g,["4q4.","wWWw"],X+10,22)
-    else:
-        for x,d in((X+1,o[0]),(X+6,o[1])): stamp(g,["mWWW","WmWW","WWWw","q4q4","wWWw"],x,19+d)
+    for x,d in((X+1,o[0]),(X+6,o[1])): stamp(g,["mWWW","WmWW","WWWw","q4q4","wWWw"],x,19+d)
     # cola de la bufanda, quieta, por detrás
     stamp(g,["..cH","cHHb","HHb.","Hb..","b..."] ,X-3,11)
     stamp(g,["..FBpPpFb.",".FBBpPpBFE","FBBFmpmFBE","FBBFPpPFFE",".FBFpmpFE.",".yOyOyOyo.",".WmWWWWWw."],X+1,12)

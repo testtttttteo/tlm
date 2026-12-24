@@ -5561,7 +5561,7 @@ class Renderer {
     let fr = 0; if (moviendo && !canal) fr = [1, 0, 2, 0][Math.floor(T * 7) % 4];
     // Seba (22-12): el cuerpo golpea — directo, gancho con la otra mano o los dos puños arriba
     const pega = sw && sw.t > 0; if (pega && !sw.lado) sw.lado = (this.kaioN = (this.kaioN || 0) + 1) % 2 ? 'der' : 'izq';
-    const gesK = this.clGesto(p, 'kaio'), pose = pega ? (sw.tipo === 'ko' || Math.sin(sw.a) < -0.75 ? 'alza' : sw.lado) : gesK && gesK.s !== 3 ? 'alza' : 'q';
+    const pose = pega ? sw.lado : 'q';
     if (pega && Math.abs(Math.cos(sw.a)) > 0.25) izq = Math.cos(sw.a) < 0;
     const lx = izq ? cx - 19 : cx - 17, ly = cy + 9 - 27 - sube, X = (x) => lx + 1 + (izq ? 33 - x : x);
     if (kk & 1) {   // Imbuir energía: aura celeste con llamas azules a los pies, anillo doble y rayos que chisporrotean
@@ -5645,7 +5645,7 @@ class Renderer {
     const g = this.g, T = this.time, bp = p.bp || 0, sg = izq ? -1 : 1, seed = (p.id && p.id.length) || 3;
     if (sw && sw.tipo === 'salto' && sw.t > 0) sube += Math.round(Math.sin(Math.PI * (1 - sw.t / sw.T)) * 14);
     if (bp & 1) {   // a pie
-      const fr = moviendo ? [1, 0, 2, 0][Math.floor(T * 11) % 4] : 0, ges = this.clGesto(p, 'bipper'), alza = !!ges || (sw && sw.t > 0 && !sw.tipo), lx = izq ? cx - 12 : cx - 8, ly = cy + 9 - 20 - sube, X = (x) => lx + 1 + (izq ? 17 - x : x);
+      const fr = moviendo ? [1, 0, 2, 0][Math.floor(T * 11) % 4] : 0, ges = this.clGesto(p, 'bipper'), alza = false, lx = izq ? cx - 12 : cx - 8, ly = cy + 9 - 20 - sube, X = (x) => lx + 1 + (izq ? 17 - x : x);
       g.drawImage(bipperMago(fr, alza ? 'x' : 'q')[izq ? 'izq' : 'der'], lx, ly);
       const gx = X(14), gy = ly + 1 + (alza ? 4 : 7) + 1; g.fillStyle = Math.floor(T * 8) % 2 ? PALETA.oro2 : PALETA.marea2; g.fillRect(gx, gy - 1, 1, 1);   // gema del bastón
       if (sw && sw.tipo === 'monta' && sw.t > 0) {   // montaje (0,2 s): el robot se arma alrededor de Bipper con un destello dorado
@@ -5667,7 +5667,7 @@ class Renderer {
       if (bp & 64) for (let i = 0; i < 2; i++) { const b = T * 7 + i * Math.PI, x = Math.round(cx + Math.cos(b) * 8), y = Math.round(cy - 6 + Math.sin(b) * 4); this.linea(x, y, x + 2, y - 3, PALETA.marea2, 0, 0, 1); }
       return;
     }
-    const fr = moviendo ? [1, 0, 2, 0][Math.floor(T * 5) % 4] : 0, ges = this.clGesto(p, 'bipper'), pega = sw && sw.t > 0 && !sw.tipo, pose = pega ? (Math.sin(sw.a) < -0.8 ? 'alza' : 'golpe') : ges && ges.s !== 3 ? 'alza' : 'q';
+    const fr = moviendo ? [1, 0, 2, 0][Math.floor(T * 5) % 4] : 0, ges = this.clGesto(p, 'bipper'), pega = sw && sw.t > 0 && !sw.tipo, pose = pega ? 'golpe' : 'q';
     if (pega && Math.abs(Math.cos(sw.a)) > 0.25) izq = Math.cos(sw.a) < 0;
     const lx = izq ? cx - 31 : cx - 21, ly = cy + 9 - 44 - sube, X = (x) => lx + 1 + (izq ? 49 - x : x);
     if (moviendo && fr !== 0 && Math.floor(T * 10) % 2 === 0) { g.globalAlpha = 0.5; this.discDither(cx + (fr === 1 ? -6 : 6), cy + 7, 3, PALETA.piedra3, 2, 0); g.globalAlpha = 1; }   // polvo de los pisotones
@@ -5831,7 +5831,7 @@ class Renderer {
     const g = this.g, T = this.time, dash = p.rn & 1, salto = p.rn & 8;
     let fr = 0;
     if (moviendo || dash) fr = [1, 0, 2, 0][Math.floor(T * 8) % 4];
-    const gesR = this.clGesto(p, 'rin'), kR = sw && sw.t > 0 ? 1 - sw.t / (sw.T || 0.28) : -1, pose = dash || (kR > 0.15 && kR < 0.8) ? 'estocada' : gesR && gesR.s !== 3 ? 'saluda' : 'q';
+    const gesR = this.clGesto(p, 'rin'), kR = sw && sw.t > 0 ? 1 - sw.t / (sw.T || 0.28) : -1, pose = dash || (kR > 0.15 && kR < 0.8) ? 'estocada' : 'q';
     const lx = izq ? cx - 22 : cx - 18, ly = cy + 9 - 29 - sube, X = (x) => lx + 1 + (izq ? 37 - x : x);
     if (dash) {   // dash: imágenes que quedan atrás teñidas de magenta y líneas de velocidad
       const dir = izq ? -1 : 1, s = rinGrande(fr, pose)[izq ? 'izq' : 'der'];
