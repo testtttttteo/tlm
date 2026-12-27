@@ -122,8 +122,8 @@ function butlerHenrikSpr(parpadea) { return parpadea ? grandeDe('henrikButlerP',
 function dronHenrikSpr(arm, f) { return grandeDe('henrikDron2' + arm + f, 13, 9, HENRIK_DRON[arm][f]); }
 
 class HenrikRender {   // métodos de Henrik (se copian a Renderer.prototype)
-  dibujaHenrik(p, cx, cy, izq, moviendo, sw, sube) {   // Seba (r3): 10% más chico, mismas proporciones — se dibuja a tamaño real aparte y se copia al 90% desde los pies (como Ronin)
-    const g = this.g, E = 0.9, S = 120, ox = Math.round(cx) - S / 2, oy = Math.round(cy) - S / 2;
+  dibujaHenrik(p, cx, cy, izq, moviendo, sw, sube) {   // Seba (r3): 10% más chico, mismas proporciones — se dibuja a tamaño real aparte y se copia desde los pies
+    const g = this.g, S = 120, ox = Math.round(cx) - S / 2, oy = Math.round(cy) - S / 2;
     if (!this._lienzoHenrik) { const c = document.createElement('canvas'); c.width = c.height = S; this._lienzoHenrik = c.getContext('2d'); }
     const og = this._lienzoHenrik;
     og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, S, S); og.imageSmoothingEnabled = false; og.globalAlpha = 1;
@@ -132,7 +132,7 @@ class HenrikRender {   // métodos de Henrik (se copian a Renderer.prototype)
     try { this.dibujaHenrikCuerpo(p, cx, cy, izq, moviendo, sw, sube); } finally { this.g = g; }
     const px = Math.round(cx), py = Math.round(cy) + 8, s0 = g.imageSmoothingEnabled;
     g.imageSmoothingEnabled = false;
-    g.drawImage(og.canvas, Math.round(px - (px - ox) * E), Math.round(py - (py - oy) * E), Math.round(S * E), Math.round(S * E));
+    { const F = [4, 16, 25], C = tieneT4('henrik') ? [12, 18] : [9, 17], fx = px - ox, fy = py - oy; this.pegaCortado(og.canvas, F.map(v => fy - 29 - sube + v), C.map(v => fx - 12 + (izq ? 24 - v : 1 + v)), fx, fy, px, py); }   // Seba (27-12): más chico quitando filas y columnas lejos de la cara; antes se encogía y se veía borroso
     g.imageSmoothingEnabled = s0;
   }
   dibujaHenrikCuerpo(p, cx, cy, izq, moviendo, sw, sube) {   // imagen guardada (24×30); al caminar solo cambian los pies
@@ -143,7 +143,7 @@ class HenrikRender {   // métodos de Henrik (se copian a Renderer.prototype)
     this.cuerpoT4(p, 'henrik', () => henrikGrande(fr)[izq ? 'izq' : 'der'], fr, lx, ly, izq, sw);
     let hx = X(4), hy = Y(15);   // articulación del hombro
     if (tiro) {   // dispara: el brazo robótico se estira hacia adelante y la palma se enciende
-      const a = tiro.a || 0, k = 1 - tiro.t / (tiro.T || 0.22), sx = X(15), sy = Y(15), L = 12 - Math.round(k * 2);
+      const a = tiro.a || 0, k = 1 - tiro.t / (tiro.T || 0.22), sx = X(15), sy = Y(15), L = 11 - Math.round(k * 2);
       const ex = Math.round(sx + Math.cos(a) * L * 0.45), ey = Math.round(sy + Math.sin(a) * L * 0.45), mx = Math.round(sx + Math.cos(a) * L), my = Math.round(sy + Math.sin(a) * L);
       this.linea(sx, sy, mx, my, PALETA.tinta, 0, 0, 5); this.linea(sx, sy, mx, my, PALETA.piedra2, 0, 0, 3); this.linea(sx, sy - 1, mx, my - 1, PALETA.piedra3, 0, 0, 1);
       g.fillStyle = PALETA.tinta; g.fillRect(ex - 2, ey - 2, 5, 5); g.fillStyle = PALETA.oro1; g.fillRect(ex - 1, ey - 1, 3, 3); g.fillStyle = PALETA.oro2; g.fillRect(ex, ey, 1, 1);   // codo dorado

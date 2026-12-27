@@ -291,9 +291,8 @@ class RoninRender {   // métodos de Ronin (se copian a Renderer.prototype)
     g.fillStyle = PALETA.tinta; g.fillRect(hx - 2, hy - 2, 5, 5); g.fillStyle = abierta ? PALETA.carmesi2 : PALETA.piedra2; g.fillRect(hx - 1, hy - 1, 3, 3); g.fillStyle = PALETA.antorcha; g.fillRect(hx, hy, 1, 1);   // guantelete
   }
   dibujaRonin(p, cx, cy, izq, moviendo, sw, sube) {   // Seba r3 (10-12): 5% más chico, con las mismas proporciones (todo escalado junto desde los pies)
-    // Se dibuja a tamaño real en un lienzo aparte y luego se copia al 95% sin suavizado: si se escala al dibujar,
-    // los rectángulos de 1 px (espada, brazo, rayos) quedan con bordes a medias y se ven traslúcidos.
-    const g = this.g, E = 0.95, S = 240, ox = Math.round(cx) - S / 2, oy = Math.round(cy) - S / 2;
+    // Se dibuja a tamaño real en un lienzo aparte y se copia desde los pies
+    const g = this.g, S = 240, ox = Math.round(cx) - S / 2, oy = Math.round(cy) - S / 2;
     if (!this._lienzoRonin) { const c = document.createElement('canvas'); c.width = c.height = S; this._lienzoRonin = c.getContext('2d'); }
     const og = this._lienzoRonin;
     og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, S, S); og.imageSmoothingEnabled = false; og.globalAlpha = 1; og.globalCompositeOperation = 'source-over';
@@ -302,14 +301,14 @@ class RoninRender {   // métodos de Ronin (se copian a Renderer.prototype)
     try { this.dibujaRoninCuerpo(p, cx, cy, izq, moviendo, sw, sube); } finally { this.g = g; }
     const px = Math.round(cx), py = Math.round(cy) + 8, a0 = g.globalAlpha, s0 = g.imageSmoothingEnabled;
     g.imageSmoothingEnabled = false;
-    g.drawImage(og.canvas, Math.round(px - (px - ox) * E), Math.round(py - (py - oy) * E), Math.round(S * E), Math.round(S * E));
+    { const F = [4, 22], C = tieneT4('ronin') ? [13] : [9], fx = px - ox, fy = py - oy; this.pegaCortado(og.canvas, F.map(v => fy - 29 - sube + v), C.map(v => fx - 12 + (izq ? 24 - v : 1 + v)), fx, fy, px, py); }   // Seba (27-12): más chico quitando filas y columnas lejos de la cara; antes se encogía y se veía borroso
     g.imageSmoothingEnabled = s0; g.globalAlpha = a0;
   }
   dibujaRoninCuerpo(p, cx, cy, izq, moviendo, sw, sube) {   // Seba r2 (06-12): Ronin — cuerpo con vetas de lava que laten, brazo y espada aparte; golpe en tres tiempos (alza, corta, vuelve)
     const g = this.g, T = this.time, rn = p.ron || 0, k = p.ronk || 0, dirX = izq ? -1 : 1;
     let fr = 0; if (moviendo && !(rn & 25)) fr = [1, 0, 2, 0][Math.floor(T * 7) % 4];
     const lx = cx - 12, ly = cy + 8 - 30 - sube, X = (x) => lx + 1 + (izq ? 23 - x : x), Y = (y) => ly + 1 + y;
-    const sx = X(RONIN_HOMBRO[0]), sy = Y(RONIN_HOMBRO[1]), reposo = Math.atan2(0.62, dirX * 0.78), L = 22;
+    const sx = X(RONIN_HOMBRO[0]), sy = Y(RONIN_HOMBRO[1]), reposo = Math.atan2(0.62, dirX * 0.78), L = 21;
     const furia = (rn & 32) !== 0, arena = (rn & 2) !== 0, fuego = furia || arena;
     if (fuego) for (let i = 0; i < 8; i++) { const ph = (T * 1.6 + i / 8) % 1, x = Math.round(cx - 8 + ((i * 5) % 17)), y = Math.round(cy + 6 - ph * 12); g.globalAlpha = (1 - ph) * 0.8; g.fillStyle = i % 2 ? PALETA.carmesi1 : PALETA.antorcha; g.fillRect(x, y, 1, 3); } g.globalAlpha = 1;   // llamas a los pies
     const ang0 = (a, b, e) => { let d = b - a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return a + d * e; };

@@ -37,7 +37,7 @@ const controls = new Controls($('zone'), $('joy'), $('knob'), $('b-atk'), BTN_HA
 controls.aimFn = (sx, sy) => {
   const p = miJugador();
   if (!p || renderer.ox === undefined) return null;
-  const wx = (sx / renderer.S - renderer.ox) / ESC, wy = (sy / renderer.S - renderer.oy) / ESC + 8;
+  const wx = ((sx - renderer.bx) / renderer.S - renderer.ox) / ESC, wy = ((sy - renderer.by) / renderer.S - renderer.oy) / ESC + 8;
   return { a: Math.atan2(wy - p.y, wx - p.x), d: Math.hypot(wx - p.x, wy - p.y) };
 };
 
@@ -46,7 +46,7 @@ function guiaActual() {
   if (S.phase !== 'combat') return null;
   const p = miJugador();
   if (!p || !p.alive || !p.build || !p.build.heroe || !p.st) return null;
-  const ap = controls.apuntando;
+  const ap0 = controls.apuntando, mr = ap0 && ap0.raton ? controls.apunteMouse() : null, ap = mr ? { slot: ap0.slot, a: mr.a, frac: 1 } : ap0;   // mr: apuntando con el mouse (PC)
   const at = p.st.ataque;
   const basica = (a, debil, d = 1) => at.tipo === 'melee'
     ? { x: p.x, y: p.y, tipo: 'cono', a, alcance: at.rango + 10, arco: at.arco, debil }
@@ -57,7 +57,7 @@ function guiaActual() {
       : { x: p.x, y: p.y, tipo: 'linea', a, alcance: at.alcance, ancho: 0, debil };
   if (ap) {
     if (ap.slot < 0) return ap.a === null ? null : basica(ap.a, false, ap.frac);
-    if (ap.slot === 3) return p.build.heroe === 'henrik' ? { ...GUIAS.portalHenrik, x: p.x, y: p.y, a: ap.a, d: GUIAS.portalHenrik.alcance * Math.max(0.1, ap.frac || 0) } : null;   // Henrik: portales
+    if (ap.slot === 3) return p.build.heroe === 'henrik' ? { ...GUIAS.portalHenrik, x: p.x, y: p.y, a: ap.a, d: mr ? Math.min(mr.d, GUIAS.portalHenrik.alcance) : GUIAS.portalHenrik.alcance * Math.max(0.1, ap.frac || 0) } : null;   // Henrik: portales
     const k = habilidadesDe(p.build)[ap.slot];
     if (!k || p.build.niv[ap.slot] < 1) return null;
     const lev = p.fx ? !!p.fx.vendaval : !!p.lev;   // Lei levitando: la guía pasa a ser el punto de la rueda dentro del radio
@@ -65,7 +65,7 @@ function guiaActual() {
     if (om) return { ...GUIAS.olaOraLinea, x: om.x, y: om.y, a: ap.a, d: GUIAS.olaOraLinea.alcance };
     const G = (k === 'ojoVendaval' && lev ? GUIAS.ojoVendavalRueda : GUIAS[k]) || { tipo: 'linea', alcance: 400 };
     if (k === 'impactoRunico' && ap.a === null) return { tipo: 'propio', r: G.r, x: p.x, y: p.y };   // Seba (05-11): tocar sin apuntar = sello bajo Æthar
-    return { ...G, x: p.x, y: p.y, a: ap.a, d: (G.alcance || 0) * Math.max(0.1, ap.frac || 0) };
+    return { ...G, x: p.x, y: p.y, a: ap.a, d: mr ? Math.min(mr.d, G.alcance || 0) : (G.alcance || 0) * Math.max(0.1, ap.frac || 0) };
   }
   if (controls.usaMouse) {
     // Seba (09-11): en PC no se ve el cono de alcance falso. Cuerpo a cuerpo: solo una flecha chica hacia donde mira.
@@ -2125,6 +2125,13 @@ document.querySelectorAll('.ti-tab').forEach(b => { b.onclick = () => tiTab(b.da
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V23.5', f: '27-12-2026', n: [
+    'PC: la ulti de Miller, el Corte de Reuk, el Aliento de Zeek y el Rayo de Argus se apuntan con el mouse. La Bola de Argus sigue al mouse o a WASD.',
+    'PC: en Ajustes puedes elegir ver el alcance de una habilidad mientras mantienes la tecla y lanzarla al soltar.',
+    'Reuk: su segundo y tercer corte ahora se pueden apuntar hacia los dos lados del cono.',
+    'Todos los jugadores ven la misma parte del mapa, en cualquier pantalla.',
+    'Henrik y Ronin se ven más nítidos.',
+  ] },
   { v: 'V23.4', f: '24-12-2026', n: [
     'Modelos nuevos sobre su base original: Vario, Gaia, Pippin, Bambaa, Anya y Fatum.',
     'Henrik, Ronin y Lei: cara corregida.',
@@ -3665,7 +3672,7 @@ const TXT_EN = {
   'Falta que elijas tus roles': 'Choose your roles first', 'Elige un rol principal y uno secundario distintos': 'Pick two different roles',
   'Tienda': 'Shop', 'Colección': 'Collection', 'Logros': 'Achievements', 'Skins': 'Skins', 'Efectos': 'Effects', 'Comprar': 'Buy', 'Tienes': 'Owned', 'Bloqueado': 'Locked', 'Próximamente': 'Coming soon', 'Tutorial': 'Tutorial', 'Ahora no': 'Not now', 'Empezar': 'Start', 'Volver al menú': 'Back to menu', '¿Quieres probar el tutorial?': 'Want to try the tutorial?', 'Jugar online': 'Play online', 'Jugar con bots': 'Play vs bots', 'Arena de entrenamiento': 'Training arena', 'Héroes': 'Heroes', 'Parche': 'Patch',
   'Redimir código': 'Redeem code', 'Sonido: sí': 'Sound: on', 'Sonido: no': 'Sound: off', 'Jugar': 'Play', 'Volver': 'Back', 'Salir': 'Exit', 'Continuar': 'Continue',
-  'Vida y estados arriba': 'Health and status on top', 'Sí': 'Yes', 'No': 'No', 'Teclas': 'Keys', 'Arriba': 'Up', 'Abajo': 'Down', 'Atacar': 'Attack', 'Cancelar': 'Cancel', 'Habilidad 1': 'Ability 1', 'Habilidad 2': 'Ability 2', 'Habilidad 4': 'Ability 4', 'Espacio': 'Space',
+  'Vida y estados arriba': 'Health and status on top', 'Lanzar habilidades': 'Cast abilities', 'Al instante': 'On press', 'Al soltar': 'On release', 'Sí': 'Yes', 'No': 'No', 'Teclas': 'Keys', 'Arriba': 'Up', 'Abajo': 'Down', 'Atacar': 'Attack', 'Cancelar': 'Cancel', 'Habilidad 1': 'Ability 1', 'Habilidad 2': 'Ability 2', 'Habilidad 4': 'Ability 4', 'Espacio': 'Space',
   'Ajustes': 'Settings', 'Música': 'Music', 'Efectos': 'Effects', 'Sensibilidad al apuntar': 'Aim sensitivity', 'Botones de ataque': 'Attack buttons', 'Izquierda': 'Left', 'Derecha': 'Right', 'Tamaño de los botones': 'Button size', 'Volver a los valores de fábrica': 'Restore defaults', 'Listo': 'Done',
   'Jugar online': 'Play online', 'Jugar con bots': 'Play vs bots', 'Arena de entrenamiento': 'Training arena', 'Héroes': 'Heroes', 'Parche': 'Patch',
   'Redimir código': 'Redeem code', 'Sonido: sí': 'Sound: on', 'Sonido: no': 'Sound: off', 'Música: sí': 'Music: on', 'Música: no': 'Music: off', 'Actualizar': 'Update', 'Hay versión nueva': 'New version', 'Jugar': 'Play', 'Volver': 'Back', 'Salir': 'Exit', 'Continuar': 'Continue',

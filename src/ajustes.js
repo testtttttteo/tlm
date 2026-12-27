@@ -7,7 +7,7 @@
   const BASE = { ...AJUSTES, teclas: { ...AJUSTES.teclas } }, NUM = { musica: [0, 100], efectos: [0, 100], sens: [50, 200], botones: [70, 140] };
   try {
     const g = JSON.parse(localStorage.getItem('treeline-ajustes') || 'null');
-    if (g) { for (const k in NUM) if (Number.isFinite(g[k])) AJUSTES[k] = Math.max(NUM[k][0], Math.min(NUM[k][1], g[k])); if (g.lado === 'izq') AJUSTES.lado = 'izq'; if (g.estado === 0) AJUSTES.estado = 0; if (g.teclas) { const T = AJUSTES.teclas; for (const a in T) if (typeof g.teclas[a] === 'string' && g.teclas[a]) T[a] = g.teclas[a]; } }
+    if (g) { for (const k in NUM) if (Number.isFinite(g[k])) AJUSTES[k] = Math.max(NUM[k][0], Math.min(NUM[k][1], g[k])); if (g.lado === 'izq') AJUSTES.lado = 'izq'; if (g.estado === 0) AJUSTES.estado = 0; if (g.lanzar === 1) AJUSTES.lanzar = 1; if (g.teclas) { const T = AJUSTES.teclas; for (const a in T) if (typeof g.teclas[a] === 'string' && g.teclas[a]) T[a] = g.teclas[a]; } }
     else { if (!musica.on) AJUSTES.musica = 0; if (!sonido.on) AJUSTES.efectos = 0; }   // venía con el botón antiguo apagado
   } catch (e) { /* sin storage */ }
   const curva = (v) => Math.pow(v / 70, 1.6);   // 70 = como sonaba antes; el oído no es lineal
@@ -24,6 +24,7 @@
     for (const k in NUM) { const i = $('aj-' + k); i.value = AJUSTES[k]; i.style.setProperty('--v', (AJUSTES[k] - NUM[k][0]) / (NUM[k][1] - NUM[k][0]) * 100 + '%'); $('aj-v-' + k).textContent = AJUSTES[k] + '%'; }
     document.querySelectorAll('.aj-lado .sel-op').forEach(b => { b.classList.toggle('on', b.dataset.l === AJUSTES.lado); b.setAttribute('aria-pressed', b.dataset.l === AJUSTES.lado); });
     document.querySelectorAll('.aj-estado .sel-op').forEach(b => { b.classList.toggle('on', +b.dataset.v === AJUSTES.estado); b.setAttribute('aria-pressed', +b.dataset.v === AJUSTES.estado); });
+    document.querySelectorAll('.aj-lanzar .sel-op').forEach(b => { b.classList.toggle('on', +b.dataset.v === AJUSTES.lanzar); b.setAttribute('aria-pressed', +b.dataset.v === AJUSTES.lanzar); });
     document.querySelectorAll('#aj-teclas button').forEach(b => { const a = b.dataset.a; b.classList.toggle('on', a === espera); b.querySelector('b').textContent = a === espera ? '...' : nombreTecla(AJUSTES.teclas[a]); });
     $('aj-prev').classList.toggle('zurdo', AJUSTES.lado === 'izq');
   };
@@ -47,6 +48,7 @@
   }
   document.querySelectorAll('.aj-lado .sel-op').forEach(b => { b.onclick = () => { AJUSTES.lado = b.dataset.l; guarda(); }; });
   document.querySelectorAll('.aj-estado .sel-op').forEach(b => { b.onclick = () => { AJUSTES.estado = +b.dataset.v; guarda(); }; });
+  document.querySelectorAll('.aj-lanzar .sel-op').forEach(b => { b.onclick = () => { AJUSTES.lanzar = +b.dataset.v; guarda(); }; });
   $('aj-reset').onclick = () => { Object.assign(AJUSTES, BASE); AJUSTES.teclas = { ...BASE.teclas }; espera = null; guarda(); };
   const abre = (v) => { $('scr-ajustes').classList.toggle('hidden', !v); espera = null; if (v) pinta(); };
   $('b-ajustes').onclick = $('b-ajustes-p').onclick = $('b-ajustes-j').onclick = () => abre(true);

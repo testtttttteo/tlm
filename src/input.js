@@ -18,7 +18,7 @@ const teclaPropia = (k) => Object.values(AJUSTES.teclas).includes(k);
 function nombreTecla(k) { return { ' ': 'Espacio', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', enter: 'Enter', tab: 'Tab', backspace: 'Borrar' }[k] || k.toUpperCase(); }
 const ARRASTRE_MIN = 14;      // px para que un toque cuente como apuntado manual
 const ARRASTRE_MAX = 70;      // px de arrastre = alcance máximo (con sensibilidad 100%)
-const AJUSTES = { musica: 70, efectos: 70, sens: 100, lado: 'der', botones: 100, estado: 1, teclas: { arriba: 'w', abajo: 's', izq: 'a', der: 'd', atacar: ' ', h0: '1', h1: '2', h2: '3', h3: '4', cancelar: 'x' } };   // Seba (22-12): los cambia el panel de ajustes (ajustes.js)
+const AJUSTES = { musica: 70, efectos: 70, sens: 100, lado: 'der', botones: 100, estado: 1, lanzar: 0, teclas: { arriba: 'w', abajo: 's', izq: 'a', der: 'd', atacar: ' ', h0: '1', h1: '2', h2: '3', h3: '4', cancelar: 'x' } };   // Seba (22-12): los cambia el panel de ajustes (ajustes.js)
 
 class Controls {
   constructor(zone, joyBase, joyKnob, btnAtk, btnsHab) {
@@ -30,6 +30,7 @@ class Controls {
     this.mouseAtk = false;
     this.mouse = null;           // posición del mouse en pantalla
     this.usaMouse = false;
+    this.sostiene = null;        // PC, «Al soltar»: tecla de la habilidad que se está apuntando
     this.apuntando = null;       // { slot, a, frac } mientras se arrastra un botón (para dibujar la guía)
     this.aimFn = null;           // (x, y de pantalla) -> { a, d } en el mundo; lo define main
     this.enabled = false;
@@ -58,6 +59,7 @@ class Controls {
       if (!this.enabled) return;
       if (e.target.closest('button')) return;
       if (e.pointerType === 'mouse') {          // en PC el clic ataca hacia el mouse
+        if (e.button === 2) this.sueltaApunte();   // clic derecho: arrepentirse
         if (e.button === 0) { this.usaMouse = true; const am = this.apunteMouse(); this.disparar(am ? am.a : null, am ? am.d : null); }
         e.preventDefault();
         return;
@@ -177,12 +179,21 @@ class Controls {
       if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
       if (e.repeat) return;
       const ac = accionTecla(k);
-      if (ac === 'cancelar') this.cancelarCanal();   // Seba (05-11): cancelar canalización en PC
+      if (ac === 'cancelar') { if (this.sostiene) this.sueltaApunte(); else this.cancelarCanal(); }   // Seba (05-11): cancelar canalización en PC
       if (ac === 'atacar') { const am = this.apunteMouse(); this.disparar(am ? am.a : null, am ? am.d : null); }
-      if (ac && ac[0] === 'h') this.lanzar(+ac[1], this.apunteMouse());
+      if (ac && ac[0] === 'h') {
+        const i = +ac[1];   // Seba (27-12): «Al soltar» muestra el alcance mientras se mantiene la tecla; las que se vuelven a apretar salen al instante
+        if (AJUSTES.lanzar && this.apunteMouse() && !btnsHab[i].classList.contains('recast')) { this.sostiene = k; this.apuntando = { slot: i, a: null, frac: 0, raton: true }; }
+        else this.lanzar(i, this.apunteMouse());
+      }
     });
-    window.addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase()));
-    window.addEventListener('blur', () => { this.keys.clear(); this.atkTouch = false; this.mouseAtk = false; });
+    window.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase(); this.keys.delete(k);
+      if (this.sostiene !== k) return;
+      const slot = this.apuntando && this.apuntando.raton ? this.apuntando.slot : -1; this.sueltaApunte();
+      if (slot >= 0 && this.enabled) this.lanzar(slot, this.apunteMouse());
+    });
+    window.addEventListener('blur', () => { this.sueltaApunte(); this.keys.clear(); this.atkTouch = false; this.mouseAtk = false; });
   }
 
   // Apunte del mouse en el mundo: { a, d } o null si no se usa mouse
@@ -201,6 +212,7 @@ class Controls {
   }
 
   cancelarCanal() { this.state.cx++; }
+  sueltaApunte() { if (this.sostiene) { this.sostiene = null; if (this.apuntando && this.apuntando.raton) this.apuntando = null; } }
 
   lanzar(i, ap) {
     this.state.sa[i] = ap ? ap.a : null;
@@ -228,7 +240,7 @@ class Controls {
     this.enabled = v;
     if (!v) {
       this.joy.id = null; this.joy.mx = this.joy.my = 0;
-      this.atkTouch = false; this.mouseAtk = false; this.atkAim = null; this.apuntando = null; this.keys.clear();
+      this.atkTouch = false; this.mouseAtk = false; this.atkAim = null; this.apuntando = null; this.sostiene = null; this.keys.clear();
       this.base.classList.remove('on');
     }
   }

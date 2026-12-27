@@ -48,7 +48,7 @@ html, body {
   touch-action: manipulation; -webkit-text-size-adjust: 100%;
 }
 #hud, #hud * { touch-action: none; }
-#app { position: fixed; inset: 0; }
+#app { position: fixed; inset: 0; background: var(--tinta); }
 #cv { position: absolute; left: 0; top: 0; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
 img { image-rendering: pixelated; image-rendering: crisp-edges; }
 .hidden { display: none !important; }
@@ -1518,7 +1518,7 @@ input::placeholder { color: #8a87a0; }
 .aj input[type=range]::-moz-range-track { height: 10px; background: linear-gradient(to right, var(--antorcha) var(--v, 50%), var(--tinta) var(--v, 50%)); box-shadow: 0 0 0 2px var(--tinta); }
 .aj input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 28px; margin-top: -9px; background: #fff4d6; border: 3px solid var(--tinta); border-radius: 0; box-shadow: inset 0 -4px 0 #c9a46a; }
 .aj input[type=range]::-moz-range-thumb { width: 14px; height: 24px; background: #fff4d6; border: 3px solid var(--tinta); border-radius: 0; }
-.aj-lado { grid-column: 1 / -1; display: flex; gap: 6px; } .aj-estado { display: flex; gap: 6px; } .aj-estado .sel-op { min-width: 48px; }
+.aj-lado { grid-column: 1 / -1; display: flex; gap: 6px; } .aj-estado, .aj-lanzar { display: flex; gap: 6px; } .aj-estado .sel-op, .aj-lanzar .sel-op { min-width: 48px; }
 .aj-pc { display: none; flex-direction: column; gap: 8px; font-size: 15px; color: #fff4d6; } @media (hover: hover) { .aj-pc { display: flex; } }
 #aj-teclas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 #aj-teclas button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border: 0; cursor: pointer; background: #2b2340; color: #c2bfd1; font: 12px var(--f-txt, inherit); box-shadow: 0 0 0 2px var(--tinta); }
@@ -1702,7 +1702,7 @@ input::placeholder { color: #8a87a0; }
           <div class="aj"><span>Vida y estados arriba</span><div class="aj-estado"><button class="sel-op" data-v="1">Sí</button><button class="sel-op" data-v="0">No</button></div></div>
         </div>
       </div>
-      <div class="aj-pc"><span>Teclas</span><div id="aj-teclas"></div></div>
+      <div class="aj-pc"><div class="aj"><span>Lanzar habilidades</span><div class="aj-lanzar"><button class="sel-op" data-v="0">Al instante</button><button class="sel-op" data-v="1">Al soltar</button></div></div><span>Teclas</span><div id="aj-teclas"></div></div>
       <button class="btn small" id="aj-reset">Volver a los valores de fábrica</button>
     </div>
   </section>
@@ -1758,7 +1758,7 @@ input::placeholder { color: #8a87a0; }
       </div>
       <div class="parade hidden" id="parade"></div>
     </div>
-    <div class="version-fila"><span class="sub version">TREELINE V23.4</span><button class="btn small actualizar" id="b-actualizar">Actualizar</button></div>
+    <div class="version-fila"><span class="sub version">TREELINE V23.5</span><button class="btn small actualizar" id="b-actualizar">Actualizar</button></div>
   </section>
 
   <!-- ================= COLECCIÓN (Seba 30-10) ================= -->
@@ -11627,12 +11627,19 @@ class Game {
     this.emit({ k: 'sentenciaReukIni', id: own, x: p.x | 0, y: p.y | 0 });
   }
 
+  // Seba (27-12): hacia dónde apunta quien está canalizando — en PC el mouse; en el celular, el joystick
+  apunteVivo(p) {
+    const i = p.input || {};
+    if (Number.isFinite(i.a)) return i.a;
+    return Math.hypot(i.mx || 0, i.my || 0) > 0.2 ? Math.atan2(i.my, i.mx) : null;
+  }
   conoReukTick(p, dt) {   // Seba r5: quieto (en el piso o arriba en el aire) apuntando dentro del cono de 25°; si no aprieta a tiempo, sale solo (C)
     const f = p.fx.conoReuk, H = HABILIDADES.corteReuk, lim = (H.scope / 2) * Math.PI / 180, i = p.input || {};
     let quiere = f.a;
     if (p.bot) { const e = this.target(p, 600); if (e) quiere = Math.atan2(e.y - p.y, e.x - p.x); }
-    else if (Math.hypot(i.mx || 0, i.my || 0) > 0.2) quiere = Math.atan2(i.my, i.mx);
-    const d = angDiff(quiere, f.a0); f.a = f.a0 + Math.max(-lim, Math.min(lim, d)); p.facing = f.a; p.kbx = p.kby = 0;
+    else { const q = this.apunteVivo(p); if (q !== null) quiere = q; }
+    let d = quiere - f.a0; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU;   // con signo (27-12): angDiff da siempre positivo y el cono solo giraba hacia un lado
+    f.a = f.a0 + Math.max(-lim, Math.min(lim, d)); p.facing = f.a; p.kbx = p.kby = 0;
     f.resta -= dt;
     if (f.resta <= 0 || (p.bot && f.resta < H.ventana - 0.35)) this.disparaConoReuk(p);
   }
@@ -11976,7 +11983,7 @@ class Game {
     const i = p.input || {};
     let quiere = f.a;
     if (p.bot) { const e = this.jugadoresEnemigos(p.id).filter(q => q.alive && this.visibleMiller(q)).sort((x, y) => dist(x, p) - dist(y, p))[0]; if (e) quiere = Math.atan2(e.y - p.y, e.x - p.x); }
-    else if (Math.hypot(i.mx || 0, i.my || 0) > 0.2) quiere = Math.atan2(i.my, i.mx);   // apunta con el joystick
+    else { const q = this.apunteVivo(p); if (q !== null) quiere = q; }
     { let d = quiere - f.a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; const gmax = H.giro * dt; f.a += Math.max(-gmax, Math.min(gmax, d)); }   // Seba r3: gira a velocidad limitada
     { let d = f.a - f.a0; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; f.a = f.a0 + Math.max(-H.cono / 2, Math.min(H.cono / 2, d)); }   // Seba r2: solo dentro del cono
     p.facing = f.a; f.prox -= dt;
@@ -12321,9 +12328,9 @@ class Game {
   }
   alientoZeekTick(p, dt) {
     const f = p.fx.alientoZeek; if (!f) return;
-    const H = HABILIDADES.alientoZeek, mx = p.input?.mx || 0, my = p.input?.my || 0;
+    const H = HABILIDADES.alientoZeek, qz = this.apunteVivo(p);
     if (p.bot) { const e = this.jugadoresEnemigos(p.id).filter(e => e.alive).sort((x, y) => dist(x, p) - dist(y, p))[0]; if (e) { let d = Math.atan2(e.y - p.y, e.x - p.x) - f.a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; f.a += Math.max(-H.giro * dt, Math.min(H.giro * dt, d)); } }
-    else if (Math.hypot(mx, my) > 0.2) { let d = Math.atan2(my, mx) - f.a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; const g = H.giro * dt; f.a += Math.max(-g, Math.min(g, d)); }
+    else if (qz !== null) { let d = qz - f.a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; const g = H.giro * dt; f.a += Math.max(-g, Math.min(g, d)); }
     p.facing = f.a; f.acc += dt;
     const ca = Math.cos(f.a), sa = Math.sin(f.a);
     while (f.acc >= H.cada) {
@@ -12709,10 +12716,10 @@ class Game {
   rayoArgusTick(p, dt) {
     const f = p.fx.rayoArgus, H = HABILIDADES.rayoArgus;
     // Seba (26-11): el rayo se gira con el joystick de movimiento (izquierdo), a 6 rad/s; los bots apuntan directo
-    const mx = p.input?.mx || 0, my = p.input?.my || 0;
+    const qr = this.apunteVivo(p);   // Seba (27-12): en PC, con el mouse
     if (p.bot) { if (Number.isFinite(p.input?.a)) f.a = p.input.a; }
-    else if (Math.hypot(mx, my) > 0.2) {
-      let d = Math.atan2(my, mx) - f.a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU;
+    else if (qr !== null) {
+      let d = qr - f.a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU;
       const gmax = H.giro * dt; f.a += Math.max(-gmax, Math.min(gmax, d));
     }
     p.facing = f.a;
@@ -12749,7 +12756,7 @@ class Game {
     const f = p.fx.bolaArgus, H = HABILIDADES.bolaArgus;
     // Seba (26-11): la bola se dirige con el joystick de movimiento (gira a H.giro rad/s); sin joystick sigue derecho. Los bots usan input.a
     const mx = p.input?.mx || 0, my = p.input?.my || 0;
-    const quiere = p.bot ? (Number.isFinite(p.input?.a) ? p.input.a : null) : Math.hypot(mx, my) > 0.2 ? Math.atan2(my, mx) : null;
+    const quiere = p.bot ? (Number.isFinite(p.input?.a) ? p.input.a : null) : Math.hypot(mx, my) > 0.2 ? Math.atan2(my, mx) : this.apunteVivo(p);   // Seba (27-12): en PC también sigue al mouse; WASD manda si está apretado
     if (quiere !== null) { let d = quiere - f.a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; const gm = H.giro * dt; f.a += Math.max(-gm, Math.min(gm, d)); }
     const paso = Math.min(H.vel * RITMO.movimiento * dt, this.manaArgus(p) * H.porDist);
     p.x += Math.cos(f.a) * paso; p.y += Math.sin(f.a) * paso; this.clampWall(p); p.facing = f.a; f.vuelo = (f.vuelo || 0) + dt;
@@ -21774,7 +21781,7 @@ const teclaPropia = (k) => Object.values(AJUSTES.teclas).includes(k);
 function nombreTecla(k) { return { ' ': 'Espacio', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', enter: 'Enter', tab: 'Tab', backspace: 'Borrar' }[k] || k.toUpperCase(); }
 const ARRASTRE_MIN = 14;      // px para que un toque cuente como apuntado manual
 const ARRASTRE_MAX = 70;      // px de arrastre = alcance máximo (con sensibilidad 100%)
-const AJUSTES = { musica: 70, efectos: 70, sens: 100, lado: 'der', botones: 100, estado: 1, teclas: { arriba: 'w', abajo: 's', izq: 'a', der: 'd', atacar: ' ', h0: '1', h1: '2', h2: '3', h3: '4', cancelar: 'x' } };   // Seba (22-12): los cambia el panel de ajustes (ajustes.js)
+const AJUSTES = { musica: 70, efectos: 70, sens: 100, lado: 'der', botones: 100, estado: 1, lanzar: 0, teclas: { arriba: 'w', abajo: 's', izq: 'a', der: 'd', atacar: ' ', h0: '1', h1: '2', h2: '3', h3: '4', cancelar: 'x' } };   // Seba (22-12): los cambia el panel de ajustes (ajustes.js)
 
 class Controls {
   constructor(zone, joyBase, joyKnob, btnAtk, btnsHab) {
@@ -21786,6 +21793,7 @@ class Controls {
     this.mouseAtk = false;
     this.mouse = null;           // posición del mouse en pantalla
     this.usaMouse = false;
+    this.sostiene = null;        // PC, «Al soltar»: tecla de la habilidad que se está apuntando
     this.apuntando = null;       // { slot, a, frac } mientras se arrastra un botón (para dibujar la guía)
     this.aimFn = null;           // (x, y de pantalla) -> { a, d } en el mundo; lo define main
     this.enabled = false;
@@ -21814,6 +21822,7 @@ class Controls {
       if (!this.enabled) return;
       if (e.target.closest('button')) return;
       if (e.pointerType === 'mouse') {          // en PC el clic ataca hacia el mouse
+        if (e.button === 2) this.sueltaApunte();   // clic derecho: arrepentirse
         if (e.button === 0) { this.usaMouse = true; const am = this.apunteMouse(); this.disparar(am ? am.a : null, am ? am.d : null); }
         e.preventDefault();
         return;
@@ -21933,12 +21942,21 @@ class Controls {
       if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
       if (e.repeat) return;
       const ac = accionTecla(k);
-      if (ac === 'cancelar') this.cancelarCanal();   // Seba (05-11): cancelar canalización en PC
+      if (ac === 'cancelar') { if (this.sostiene) this.sueltaApunte(); else this.cancelarCanal(); }   // Seba (05-11): cancelar canalización en PC
       if (ac === 'atacar') { const am = this.apunteMouse(); this.disparar(am ? am.a : null, am ? am.d : null); }
-      if (ac && ac[0] === 'h') this.lanzar(+ac[1], this.apunteMouse());
+      if (ac && ac[0] === 'h') {
+        const i = +ac[1];   // Seba (27-12): «Al soltar» muestra el alcance mientras se mantiene la tecla; las que se vuelven a apretar salen al instante
+        if (AJUSTES.lanzar && this.apunteMouse() && !btnsHab[i].classList.contains('recast')) { this.sostiene = k; this.apuntando = { slot: i, a: null, frac: 0, raton: true }; }
+        else this.lanzar(i, this.apunteMouse());
+      }
     });
-    window.addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase()));
-    window.addEventListener('blur', () => { this.keys.clear(); this.atkTouch = false; this.mouseAtk = false; });
+    window.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase(); this.keys.delete(k);
+      if (this.sostiene !== k) return;
+      const slot = this.apuntando && this.apuntando.raton ? this.apuntando.slot : -1; this.sueltaApunte();
+      if (slot >= 0 && this.enabled) this.lanzar(slot, this.apunteMouse());
+    });
+    window.addEventListener('blur', () => { this.sueltaApunte(); this.keys.clear(); this.atkTouch = false; this.mouseAtk = false; });
   }
 
   // Apunte del mouse en el mundo: { a, d } o null si no se usa mouse
@@ -21957,6 +21975,7 @@ class Controls {
   }
 
   cancelarCanal() { this.state.cx++; }
+  sueltaApunte() { if (this.sostiene) { this.sostiene = null; if (this.apuntando && this.apuntando.raton) this.apuntando = null; } }
 
   lanzar(i, ap) {
     this.state.sa[i] = ap ? ap.a : null;
@@ -21984,7 +22003,7 @@ class Controls {
     this.enabled = v;
     if (!v) {
       this.joy.id = null; this.joy.mx = this.joy.my = 0;
-      this.atkTouch = false; this.mouseAtk = false; this.atkAim = null; this.apuntando = null; this.keys.clear();
+      this.atkTouch = false; this.mouseAtk = false; this.atkAim = null; this.apuntando = null; this.sostiene = null; this.keys.clear();
       this.base.classList.remove('on');
     }
   }
@@ -22705,15 +22724,22 @@ class Renderer {
 
   resize() {
     const cw = window.innerWidth, ch = window.innerHeight;
-    // Escala entera: se ven ~250 píxeles de juego en el lado corto
-    // Seba (28-10): cámara un poco más lejos: ~240 píxeles de juego en el lado corto (escala no entera, pixelado nítido igual)
-    this.S = Math.max(1, Math.min(cw, ch) / (esAsedio(this.arenaMapa) ? 252 : 240));   // Seba (19-12): en el Asedio la cámara va 5% más lejos
-    this.W = Math.ceil(cw / this.S);
-    this.H = Math.ceil(ch / this.S);
+    // Seba (27-12): todos ven el mismo pedazo de mapa (16:9, 240 píxeles de juego en el lado corto; 252 en el Asedio). Lo que sobra de pantalla queda en franjas
+    const corto = esAsedio(this.arenaMapa) ? 252 : 240, largo = Math.round(corto * 16 / 9), deLado = cw >= ch;
+    this.W = deLado ? largo : corto; this.H = deLado ? corto : largo;
+    this.S = Math.min(cw / this.W, ch / this.H);
+    this.bx = Math.round((cw - this.W * this.S) / 2); this.by = Math.round((ch - this.H * this.S) / 2);
     this.c.width = this.W; this.c.height = this.H;
-    this.c.style.width = this.W * this.S + 'px';
-    this.c.style.height = this.H * this.S + 'px';
+    this.c.style.width = this.W * this.S + 'px'; this.c.style.height = this.H * this.S + 'px';
+    this.c.style.left = this.bx + 'px'; this.c.style.top = this.by + 'px';
     this.g.imageSmoothingEnabled = false;
+  }
+
+  // Copia un lienzo a tamaño real sin algunas filas y columnas: achica un modelo sin deformar sus píxeles. (px, py): los pies, que quedan en (x, y)
+  pegaCortado(c, filas, cols, px, py, x, y) {
+    const tramos = (n, quita, pie) => { const q = [...quita].sort((a, b) => a - b), o = []; let i = 0; for (const f of [...q, n]) { if (f > i) o.push([i, f - i, i - q.filter(v => v < i).length + q.filter(v => v < pie).length - pie]); i = f + 1; } return o; };
+    const TX = tramos(c.width, cols, px), TY = tramos(c.height, filas, py);
+    for (const [sy, h, dy] of TY) for (const [sx, w, dx] of TX) this.g.drawImage(c, sx, sy, w, h, x + dx, y + dy, w, h);
   }
 
   // Mundo -> píxel de juego
@@ -32229,9 +32255,8 @@ class RoninRender {   // métodos de Ronin (se copian a Renderer.prototype)
     g.fillStyle = PALETA.tinta; g.fillRect(hx - 2, hy - 2, 5, 5); g.fillStyle = abierta ? PALETA.carmesi2 : PALETA.piedra2; g.fillRect(hx - 1, hy - 1, 3, 3); g.fillStyle = PALETA.antorcha; g.fillRect(hx, hy, 1, 1);   // guantelete
   }
   dibujaRonin(p, cx, cy, izq, moviendo, sw, sube) {   // Seba r3 (10-12): 5% más chico, con las mismas proporciones (todo escalado junto desde los pies)
-    // Se dibuja a tamaño real en un lienzo aparte y luego se copia al 95% sin suavizado: si se escala al dibujar,
-    // los rectángulos de 1 px (espada, brazo, rayos) quedan con bordes a medias y se ven traslúcidos.
-    const g = this.g, E = 0.95, S = 240, ox = Math.round(cx) - S / 2, oy = Math.round(cy) - S / 2;
+    // Se dibuja a tamaño real en un lienzo aparte y se copia desde los pies
+    const g = this.g, S = 240, ox = Math.round(cx) - S / 2, oy = Math.round(cy) - S / 2;
     if (!this._lienzoRonin) { const c = document.createElement('canvas'); c.width = c.height = S; this._lienzoRonin = c.getContext('2d'); }
     const og = this._lienzoRonin;
     og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, S, S); og.imageSmoothingEnabled = false; og.globalAlpha = 1; og.globalCompositeOperation = 'source-over';
@@ -32240,14 +32265,14 @@ class RoninRender {   // métodos de Ronin (se copian a Renderer.prototype)
     try { this.dibujaRoninCuerpo(p, cx, cy, izq, moviendo, sw, sube); } finally { this.g = g; }
     const px = Math.round(cx), py = Math.round(cy) + 8, a0 = g.globalAlpha, s0 = g.imageSmoothingEnabled;
     g.imageSmoothingEnabled = false;
-    g.drawImage(og.canvas, Math.round(px - (px - ox) * E), Math.round(py - (py - oy) * E), Math.round(S * E), Math.round(S * E));
+    { const F = [4, 22], C = tieneT4('ronin') ? [13] : [9], fx = px - ox, fy = py - oy; this.pegaCortado(og.canvas, F.map(v => fy - 29 - sube + v), C.map(v => fx - 12 + (izq ? 24 - v : 1 + v)), fx, fy, px, py); }   // Seba (27-12): más chico quitando filas y columnas lejos de la cara; antes se encogía y se veía borroso
     g.imageSmoothingEnabled = s0; g.globalAlpha = a0;
   }
   dibujaRoninCuerpo(p, cx, cy, izq, moviendo, sw, sube) {   // Seba r2 (06-12): Ronin — cuerpo con vetas de lava que laten, brazo y espada aparte; golpe en tres tiempos (alza, corta, vuelve)
     const g = this.g, T = this.time, rn = p.ron || 0, k = p.ronk || 0, dirX = izq ? -1 : 1;
     let fr = 0; if (moviendo && !(rn & 25)) fr = [1, 0, 2, 0][Math.floor(T * 7) % 4];
     const lx = cx - 12, ly = cy + 8 - 30 - sube, X = (x) => lx + 1 + (izq ? 23 - x : x), Y = (y) => ly + 1 + y;
-    const sx = X(RONIN_HOMBRO[0]), sy = Y(RONIN_HOMBRO[1]), reposo = Math.atan2(0.62, dirX * 0.78), L = 22;
+    const sx = X(RONIN_HOMBRO[0]), sy = Y(RONIN_HOMBRO[1]), reposo = Math.atan2(0.62, dirX * 0.78), L = 21;
     const furia = (rn & 32) !== 0, arena = (rn & 2) !== 0, fuego = furia || arena;
     if (fuego) for (let i = 0; i < 8; i++) { const ph = (T * 1.6 + i / 8) % 1, x = Math.round(cx - 8 + ((i * 5) % 17)), y = Math.round(cy + 6 - ph * 12); g.globalAlpha = (1 - ph) * 0.8; g.fillStyle = i % 2 ? PALETA.carmesi1 : PALETA.antorcha; g.fillRect(x, y, 1, 3); } g.globalAlpha = 1;   // llamas a los pies
     const ang0 = (a, b, e) => { let d = b - a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return a + d * e; };
@@ -32459,8 +32484,8 @@ function butlerHenrikSpr(parpadea) { return parpadea ? grandeDe('henrikButlerP',
 function dronHenrikSpr(arm, f) { return grandeDe('henrikDron2' + arm + f, 13, 9, HENRIK_DRON[arm][f]); }
 
 class HenrikRender {   // métodos de Henrik (se copian a Renderer.prototype)
-  dibujaHenrik(p, cx, cy, izq, moviendo, sw, sube) {   // Seba (r3): 10% más chico, mismas proporciones — se dibuja a tamaño real aparte y se copia al 90% desde los pies (como Ronin)
-    const g = this.g, E = 0.9, S = 120, ox = Math.round(cx) - S / 2, oy = Math.round(cy) - S / 2;
+  dibujaHenrik(p, cx, cy, izq, moviendo, sw, sube) {   // Seba (r3): 10% más chico, mismas proporciones — se dibuja a tamaño real aparte y se copia desde los pies
+    const g = this.g, S = 120, ox = Math.round(cx) - S / 2, oy = Math.round(cy) - S / 2;
     if (!this._lienzoHenrik) { const c = document.createElement('canvas'); c.width = c.height = S; this._lienzoHenrik = c.getContext('2d'); }
     const og = this._lienzoHenrik;
     og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, S, S); og.imageSmoothingEnabled = false; og.globalAlpha = 1;
@@ -32469,7 +32494,7 @@ class HenrikRender {   // métodos de Henrik (se copian a Renderer.prototype)
     try { this.dibujaHenrikCuerpo(p, cx, cy, izq, moviendo, sw, sube); } finally { this.g = g; }
     const px = Math.round(cx), py = Math.round(cy) + 8, s0 = g.imageSmoothingEnabled;
     g.imageSmoothingEnabled = false;
-    g.drawImage(og.canvas, Math.round(px - (px - ox) * E), Math.round(py - (py - oy) * E), Math.round(S * E), Math.round(S * E));
+    { const F = [4, 16, 25], C = tieneT4('henrik') ? [12, 18] : [9, 17], fx = px - ox, fy = py - oy; this.pegaCortado(og.canvas, F.map(v => fy - 29 - sube + v), C.map(v => fx - 12 + (izq ? 24 - v : 1 + v)), fx, fy, px, py); }   // Seba (27-12): más chico quitando filas y columnas lejos de la cara; antes se encogía y se veía borroso
     g.imageSmoothingEnabled = s0;
   }
   dibujaHenrikCuerpo(p, cx, cy, izq, moviendo, sw, sube) {   // imagen guardada (24×30); al caminar solo cambian los pies
@@ -32480,7 +32505,7 @@ class HenrikRender {   // métodos de Henrik (se copian a Renderer.prototype)
     this.cuerpoT4(p, 'henrik', () => henrikGrande(fr)[izq ? 'izq' : 'der'], fr, lx, ly, izq, sw);
     let hx = X(4), hy = Y(15);   // articulación del hombro
     if (tiro) {   // dispara: el brazo robótico se estira hacia adelante y la palma se enciende
-      const a = tiro.a || 0, k = 1 - tiro.t / (tiro.T || 0.22), sx = X(15), sy = Y(15), L = 12 - Math.round(k * 2);
+      const a = tiro.a || 0, k = 1 - tiro.t / (tiro.T || 0.22), sx = X(15), sy = Y(15), L = 11 - Math.round(k * 2);
       const ex = Math.round(sx + Math.cos(a) * L * 0.45), ey = Math.round(sy + Math.sin(a) * L * 0.45), mx = Math.round(sx + Math.cos(a) * L), my = Math.round(sy + Math.sin(a) * L);
       this.linea(sx, sy, mx, my, PALETA.tinta, 0, 0, 5); this.linea(sx, sy, mx, my, PALETA.piedra2, 0, 0, 3); this.linea(sx, sy - 1, mx, my - 1, PALETA.piedra3, 0, 0, 1);
       g.fillStyle = PALETA.tinta; g.fillRect(ex - 2, ey - 2, 5, 5); g.fillStyle = PALETA.oro1; g.fillRect(ex - 1, ey - 1, 3, 3); g.fillStyle = PALETA.oro2; g.fillRect(ex, ey, 1, 1);   // codo dorado
@@ -35460,7 +35485,7 @@ const controls = new Controls($('zone'), $('joy'), $('knob'), $('b-atk'), BTN_HA
 controls.aimFn = (sx, sy) => {
   const p = miJugador();
   if (!p || renderer.ox === undefined) return null;
-  const wx = (sx / renderer.S - renderer.ox) / ESC, wy = (sy / renderer.S - renderer.oy) / ESC + 8;
+  const wx = ((sx - renderer.bx) / renderer.S - renderer.ox) / ESC, wy = ((sy - renderer.by) / renderer.S - renderer.oy) / ESC + 8;
   return { a: Math.atan2(wy - p.y, wx - p.x), d: Math.hypot(wx - p.x, wy - p.y) };
 };
 
@@ -35469,7 +35494,7 @@ function guiaActual() {
   if (S.phase !== 'combat') return null;
   const p = miJugador();
   if (!p || !p.alive || !p.build || !p.build.heroe || !p.st) return null;
-  const ap = controls.apuntando;
+  const ap0 = controls.apuntando, mr = ap0 && ap0.raton ? controls.apunteMouse() : null, ap = mr ? { slot: ap0.slot, a: mr.a, frac: 1 } : ap0;   // mr: apuntando con el mouse (PC)
   const at = p.st.ataque;
   const basica = (a, debil, d = 1) => at.tipo === 'melee'
     ? { x: p.x, y: p.y, tipo: 'cono', a, alcance: at.rango + 10, arco: at.arco, debil }
@@ -35480,7 +35505,7 @@ function guiaActual() {
       : { x: p.x, y: p.y, tipo: 'linea', a, alcance: at.alcance, ancho: 0, debil };
   if (ap) {
     if (ap.slot < 0) return ap.a === null ? null : basica(ap.a, false, ap.frac);
-    if (ap.slot === 3) return p.build.heroe === 'henrik' ? { ...GUIAS.portalHenrik, x: p.x, y: p.y, a: ap.a, d: GUIAS.portalHenrik.alcance * Math.max(0.1, ap.frac || 0) } : null;   // Henrik: portales
+    if (ap.slot === 3) return p.build.heroe === 'henrik' ? { ...GUIAS.portalHenrik, x: p.x, y: p.y, a: ap.a, d: mr ? Math.min(mr.d, GUIAS.portalHenrik.alcance) : GUIAS.portalHenrik.alcance * Math.max(0.1, ap.frac || 0) } : null;   // Henrik: portales
     const k = habilidadesDe(p.build)[ap.slot];
     if (!k || p.build.niv[ap.slot] < 1) return null;
     const lev = p.fx ? !!p.fx.vendaval : !!p.lev;   // Lei levitando: la guía pasa a ser el punto de la rueda dentro del radio
@@ -35488,7 +35513,7 @@ function guiaActual() {
     if (om) return { ...GUIAS.olaOraLinea, x: om.x, y: om.y, a: ap.a, d: GUIAS.olaOraLinea.alcance };
     const G = (k === 'ojoVendaval' && lev ? GUIAS.ojoVendavalRueda : GUIAS[k]) || { tipo: 'linea', alcance: 400 };
     if (k === 'impactoRunico' && ap.a === null) return { tipo: 'propio', r: G.r, x: p.x, y: p.y };   // Seba (05-11): tocar sin apuntar = sello bajo Æthar
-    return { ...G, x: p.x, y: p.y, a: ap.a, d: (G.alcance || 0) * Math.max(0.1, ap.frac || 0) };
+    return { ...G, x: p.x, y: p.y, a: ap.a, d: mr ? Math.min(mr.d, G.alcance || 0) : (G.alcance || 0) * Math.max(0.1, ap.frac || 0) };
   }
   if (controls.usaMouse) {
     // Seba (09-11): en PC no se ve el cono de alcance falso. Cuerpo a cuerpo: solo una flecha chica hacia donde mira.
@@ -37548,6 +37573,13 @@ document.querySelectorAll('.ti-tab').forEach(b => { b.onclick = () => tiTab(b.da
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V23.5', f: '27-12-2026', n: [
+    'PC: la ulti de Miller, el Corte de Reuk, el Aliento de Zeek y el Rayo de Argus se apuntan con el mouse. La Bola de Argus sigue al mouse o a WASD.',
+    'PC: en Ajustes puedes elegir ver el alcance de una habilidad mientras mantienes la tecla y lanzarla al soltar.',
+    'Reuk: su segundo y tercer corte ahora se pueden apuntar hacia los dos lados del cono.',
+    'Todos los jugadores ven la misma parte del mapa, en cualquier pantalla.',
+    'Henrik y Ronin se ven más nítidos.',
+  ] },
   { v: 'V23.4', f: '24-12-2026', n: [
     'Modelos nuevos sobre su base original: Vario, Gaia, Pippin, Bambaa, Anya y Fatum.',
     'Henrik, Ronin y Lei: cara corregida.',
@@ -38567,7 +38599,7 @@ setTimeout(() => { botonTutorial(); if (CON_SERVIDOR) return; if (!CUENTA.tutori
   const BASE = { ...AJUSTES, teclas: { ...AJUSTES.teclas } }, NUM = { musica: [0, 100], efectos: [0, 100], sens: [50, 200], botones: [70, 140] };
   try {
     const g = JSON.parse(localStorage.getItem('treeline-ajustes') || 'null');
-    if (g) { for (const k in NUM) if (Number.isFinite(g[k])) AJUSTES[k] = Math.max(NUM[k][0], Math.min(NUM[k][1], g[k])); if (g.lado === 'izq') AJUSTES.lado = 'izq'; if (g.estado === 0) AJUSTES.estado = 0; if (g.teclas) { const T = AJUSTES.teclas; for (const a in T) if (typeof g.teclas[a] === 'string' && g.teclas[a]) T[a] = g.teclas[a]; } }
+    if (g) { for (const k in NUM) if (Number.isFinite(g[k])) AJUSTES[k] = Math.max(NUM[k][0], Math.min(NUM[k][1], g[k])); if (g.lado === 'izq') AJUSTES.lado = 'izq'; if (g.estado === 0) AJUSTES.estado = 0; if (g.lanzar === 1) AJUSTES.lanzar = 1; if (g.teclas) { const T = AJUSTES.teclas; for (const a in T) if (typeof g.teclas[a] === 'string' && g.teclas[a]) T[a] = g.teclas[a]; } }
     else { if (!musica.on) AJUSTES.musica = 0; if (!sonido.on) AJUSTES.efectos = 0; }   // venía con el botón antiguo apagado
   } catch (e) { /* sin storage */ }
   const curva = (v) => Math.pow(v / 70, 1.6);   // 70 = como sonaba antes; el oído no es lineal
@@ -38584,6 +38616,7 @@ setTimeout(() => { botonTutorial(); if (CON_SERVIDOR) return; if (!CUENTA.tutori
     for (const k in NUM) { const i = $('aj-' + k); i.value = AJUSTES[k]; i.style.setProperty('--v', (AJUSTES[k] - NUM[k][0]) / (NUM[k][1] - NUM[k][0]) * 100 + '%'); $('aj-v-' + k).textContent = AJUSTES[k] + '%'; }
     document.querySelectorAll('.aj-lado .sel-op').forEach(b => { b.classList.toggle('on', b.dataset.l === AJUSTES.lado); b.setAttribute('aria-pressed', b.dataset.l === AJUSTES.lado); });
     document.querySelectorAll('.aj-estado .sel-op').forEach(b => { b.classList.toggle('on', +b.dataset.v === AJUSTES.estado); b.setAttribute('aria-pressed', +b.dataset.v === AJUSTES.estado); });
+    document.querySelectorAll('.aj-lanzar .sel-op').forEach(b => { b.classList.toggle('on', +b.dataset.v === AJUSTES.lanzar); b.setAttribute('aria-pressed', +b.dataset.v === AJUSTES.lanzar); });
     document.querySelectorAll('#aj-teclas button').forEach(b => { const a = b.dataset.a; b.classList.toggle('on', a === espera); b.querySelector('b').textContent = a === espera ? '...' : nombreTecla(AJUSTES.teclas[a]); });
     $('aj-prev').classList.toggle('zurdo', AJUSTES.lado === 'izq');
   };
@@ -38607,6 +38640,7 @@ setTimeout(() => { botonTutorial(); if (CON_SERVIDOR) return; if (!CUENTA.tutori
   }
   document.querySelectorAll('.aj-lado .sel-op').forEach(b => { b.onclick = () => { AJUSTES.lado = b.dataset.l; guarda(); }; });
   document.querySelectorAll('.aj-estado .sel-op').forEach(b => { b.onclick = () => { AJUSTES.estado = +b.dataset.v; guarda(); }; });
+  document.querySelectorAll('.aj-lanzar .sel-op').forEach(b => { b.onclick = () => { AJUSTES.lanzar = +b.dataset.v; guarda(); }; });
   $('aj-reset').onclick = () => { Object.assign(AJUSTES, BASE); AJUSTES.teclas = { ...BASE.teclas }; espera = null; guarda(); };
   const abre = (v) => { $('scr-ajustes').classList.toggle('hidden', !v); espera = null; if (v) pinta(); };
   $('b-ajustes').onclick = $('b-ajustes-p').onclick = $('b-ajustes-j').onclick = () => abre(true);
@@ -39341,7 +39375,7 @@ const TXT_EN = {
   'Falta que elijas tus roles': 'Choose your roles first', 'Elige un rol principal y uno secundario distintos': 'Pick two different roles',
   'Tienda': 'Shop', 'Colección': 'Collection', 'Logros': 'Achievements', 'Skins': 'Skins', 'Efectos': 'Effects', 'Comprar': 'Buy', 'Tienes': 'Owned', 'Bloqueado': 'Locked', 'Próximamente': 'Coming soon', 'Tutorial': 'Tutorial', 'Ahora no': 'Not now', 'Empezar': 'Start', 'Volver al menú': 'Back to menu', '¿Quieres probar el tutorial?': 'Want to try the tutorial?', 'Jugar online': 'Play online', 'Jugar con bots': 'Play vs bots', 'Arena de entrenamiento': 'Training arena', 'Héroes': 'Heroes', 'Parche': 'Patch',
   'Redimir código': 'Redeem code', 'Sonido: sí': 'Sound: on', 'Sonido: no': 'Sound: off', 'Jugar': 'Play', 'Volver': 'Back', 'Salir': 'Exit', 'Continuar': 'Continue',
-  'Vida y estados arriba': 'Health and status on top', 'Sí': 'Yes', 'No': 'No', 'Teclas': 'Keys', 'Arriba': 'Up', 'Abajo': 'Down', 'Atacar': 'Attack', 'Cancelar': 'Cancel', 'Habilidad 1': 'Ability 1', 'Habilidad 2': 'Ability 2', 'Habilidad 4': 'Ability 4', 'Espacio': 'Space',
+  'Vida y estados arriba': 'Health and status on top', 'Lanzar habilidades': 'Cast abilities', 'Al instante': 'On press', 'Al soltar': 'On release', 'Sí': 'Yes', 'No': 'No', 'Teclas': 'Keys', 'Arriba': 'Up', 'Abajo': 'Down', 'Atacar': 'Attack', 'Cancelar': 'Cancel', 'Habilidad 1': 'Ability 1', 'Habilidad 2': 'Ability 2', 'Habilidad 4': 'Ability 4', 'Espacio': 'Space',
   'Ajustes': 'Settings', 'Música': 'Music', 'Efectos': 'Effects', 'Sensibilidad al apuntar': 'Aim sensitivity', 'Botones de ataque': 'Attack buttons', 'Izquierda': 'Left', 'Derecha': 'Right', 'Tamaño de los botones': 'Button size', 'Volver a los valores de fábrica': 'Restore defaults', 'Listo': 'Done',
   'Jugar online': 'Play online', 'Jugar con bots': 'Play vs bots', 'Arena de entrenamiento': 'Training arena', 'Héroes': 'Heroes', 'Parche': 'Patch',
   'Redimir código': 'Redeem code', 'Sonido: sí': 'Sound: on', 'Sonido: no': 'Sound: off', 'Música: sí': 'Music: on', 'Música: no': 'Music: off', 'Actualizar': 'Update', 'Hay versión nueva': 'New version', 'Jugar': 'Play', 'Volver': 'Back', 'Salir': 'Exit', 'Continuar': 'Continue',

@@ -713,15 +713,22 @@ class Renderer {
 
   resize() {
     const cw = window.innerWidth, ch = window.innerHeight;
-    // Escala entera: se ven ~250 píxeles de juego en el lado corto
-    // Seba (28-10): cámara un poco más lejos: ~240 píxeles de juego en el lado corto (escala no entera, pixelado nítido igual)
-    this.S = Math.max(1, Math.min(cw, ch) / (esAsedio(this.arenaMapa) ? 252 : 240));   // Seba (19-12): en el Asedio la cámara va 5% más lejos
-    this.W = Math.ceil(cw / this.S);
-    this.H = Math.ceil(ch / this.S);
+    // Seba (27-12): todos ven el mismo pedazo de mapa (16:9, 240 píxeles de juego en el lado corto; 252 en el Asedio). Lo que sobra de pantalla queda en franjas
+    const corto = esAsedio(this.arenaMapa) ? 252 : 240, largo = Math.round(corto * 16 / 9), deLado = cw >= ch;
+    this.W = deLado ? largo : corto; this.H = deLado ? corto : largo;
+    this.S = Math.min(cw / this.W, ch / this.H);
+    this.bx = Math.round((cw - this.W * this.S) / 2); this.by = Math.round((ch - this.H * this.S) / 2);
     this.c.width = this.W; this.c.height = this.H;
-    this.c.style.width = this.W * this.S + 'px';
-    this.c.style.height = this.H * this.S + 'px';
+    this.c.style.width = this.W * this.S + 'px'; this.c.style.height = this.H * this.S + 'px';
+    this.c.style.left = this.bx + 'px'; this.c.style.top = this.by + 'px';
     this.g.imageSmoothingEnabled = false;
+  }
+
+  // Copia un lienzo a tamaño real sin algunas filas y columnas: achica un modelo sin deformar sus píxeles. (px, py): los pies, que quedan en (x, y)
+  pegaCortado(c, filas, cols, px, py, x, y) {
+    const tramos = (n, quita, pie) => { const q = [...quita].sort((a, b) => a - b), o = []; let i = 0; for (const f of [...q, n]) { if (f > i) o.push([i, f - i, i - q.filter(v => v < i).length + q.filter(v => v < pie).length - pie]); i = f + 1; } return o; };
+    const TX = tramos(c.width, cols, px), TY = tramos(c.height, filas, py);
+    for (const [sy, h, dy] of TY) for (const [sx, w, dx] of TX) this.g.drawImage(c, sx, sy, w, h, x + dx, y + dy, w, h);
   }
 
   // Mundo -> píxel de juego

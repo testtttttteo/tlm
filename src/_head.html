@@ -48,7 +48,7 @@ html, body {
   touch-action: manipulation; -webkit-text-size-adjust: 100%;
 }
 #hud, #hud * { touch-action: none; }
-#app { position: fixed; inset: 0; }
+#app { position: fixed; inset: 0; background: var(--tinta); }
 #cv { position: absolute; left: 0; top: 0; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
 img { image-rendering: pixelated; image-rendering: crisp-edges; }
 .hidden { display: none !important; }
@@ -1438,7 +1438,7 @@ body.en-tutorial #b-reiniciar { display: none; }
           <div class="aj"><span>Vida y estados arriba</span><div class="aj-estado"><button class="sel-op" data-v="1">Sí</button><button class="sel-op" data-v="0">No</button></div></div>
         </div>
       </div>
-      <div class="aj-pc"><span>Teclas</span><div id="aj-teclas"></div></div>
+      <div class="aj-pc"><div class="aj"><span>Lanzar habilidades</span><div class="aj-lanzar"><button class="sel-op" data-v="0">Al instante</button><button class="sel-op" data-v="1">Al soltar</button></div></div><span>Teclas</span><div id="aj-teclas"></div></div>
       <button class="btn small" id="aj-reset">Volver a los valores de fábrica</button>
     </div>
   </section>
@@ -1494,7 +1494,7 @@ body.en-tutorial #b-reiniciar { display: none; }
       </div>
       <div class="parade hidden" id="parade"></div>
     </div>
-    <div class="version-fila"><span class="sub version">TREELINE V23.4</span><button class="btn small actualizar" id="b-actualizar">Actualizar</button></div>
+    <div class="version-fila"><span class="sub version">TREELINE V23.5</span><button class="btn small actualizar" id="b-actualizar">Actualizar</button></div>
   </section>
 
   <!-- ================= COLECCIÓN (Seba 30-10) ================= -->

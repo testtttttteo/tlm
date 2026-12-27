@@ -1607,12 +1607,19 @@ class Game {
     this.emit({ k: 'sentenciaReukIni', id: own, x: p.x | 0, y: p.y | 0 });
   }
 
+  // Seba (27-12): hacia dónde apunta quien está canalizando — en PC el mouse; en el celular, el joystick
+  apunteVivo(p) {
+    const i = p.input || {};
+    if (Number.isFinite(i.a)) return i.a;
+    return Math.hypot(i.mx || 0, i.my || 0) > 0.2 ? Math.atan2(i.my, i.mx) : null;
+  }
   conoReukTick(p, dt) {   // Seba r5: quieto (en el piso o arriba en el aire) apuntando dentro del cono de 25°; si no aprieta a tiempo, sale solo (C)
     const f = p.fx.conoReuk, H = HABILIDADES.corteReuk, lim = (H.scope / 2) * Math.PI / 180, i = p.input || {};
     let quiere = f.a;
     if (p.bot) { const e = this.target(p, 600); if (e) quiere = Math.atan2(e.y - p.y, e.x - p.x); }
-    else if (Math.hypot(i.mx || 0, i.my || 0) > 0.2) quiere = Math.atan2(i.my, i.mx);
-    const d = angDiff(quiere, f.a0); f.a = f.a0 + Math.max(-lim, Math.min(lim, d)); p.facing = f.a; p.kbx = p.kby = 0;
+    else { const q = this.apunteVivo(p); if (q !== null) quiere = q; }
+    let d = quiere - f.a0; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU;   // con signo (27-12): angDiff da siempre positivo y el cono solo giraba hacia un lado
+    f.a = f.a0 + Math.max(-lim, Math.min(lim, d)); p.facing = f.a; p.kbx = p.kby = 0;
     f.resta -= dt;
     if (f.resta <= 0 || (p.bot && f.resta < H.ventana - 0.35)) this.disparaConoReuk(p);
   }
@@ -1956,7 +1963,7 @@ class Game {
     const i = p.input || {};
     let quiere = f.a;
     if (p.bot) { const e = this.jugadoresEnemigos(p.id).filter(q => q.alive && this.visibleMiller(q)).sort((x, y) => dist(x, p) - dist(y, p))[0]; if (e) quiere = Math.atan2(e.y - p.y, e.x - p.x); }
-    else if (Math.hypot(i.mx || 0, i.my || 0) > 0.2) quiere = Math.atan2(i.my, i.mx);   // apunta con el joystick
+    else { const q = this.apunteVivo(p); if (q !== null) quiere = q; }
     { let d = quiere - f.a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; const gmax = H.giro * dt; f.a += Math.max(-gmax, Math.min(gmax, d)); }   // Seba r3: gira a velocidad limitada
     { let d = f.a - f.a0; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; f.a = f.a0 + Math.max(-H.cono / 2, Math.min(H.cono / 2, d)); }   // Seba r2: solo dentro del cono
     p.facing = f.a; f.prox -= dt;
@@ -2301,9 +2308,9 @@ class Game {
   }
   alientoZeekTick(p, dt) {
     const f = p.fx.alientoZeek; if (!f) return;
-    const H = HABILIDADES.alientoZeek, mx = p.input?.mx || 0, my = p.input?.my || 0;
+    const H = HABILIDADES.alientoZeek, qz = this.apunteVivo(p);
     if (p.bot) { const e = this.jugadoresEnemigos(p.id).filter(e => e.alive).sort((x, y) => dist(x, p) - dist(y, p))[0]; if (e) { let d = Math.atan2(e.y - p.y, e.x - p.x) - f.a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; f.a += Math.max(-H.giro * dt, Math.min(H.giro * dt, d)); } }
-    else if (Math.hypot(mx, my) > 0.2) { let d = Math.atan2(my, mx) - f.a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; const g = H.giro * dt; f.a += Math.max(-g, Math.min(g, d)); }
+    else if (qz !== null) { let d = qz - f.a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; const g = H.giro * dt; f.a += Math.max(-g, Math.min(g, d)); }
     p.facing = f.a; f.acc += dt;
     const ca = Math.cos(f.a), sa = Math.sin(f.a);
     while (f.acc >= H.cada) {
@@ -2689,10 +2696,10 @@ class Game {
   rayoArgusTick(p, dt) {
     const f = p.fx.rayoArgus, H = HABILIDADES.rayoArgus;
     // Seba (26-11): el rayo se gira con el joystick de movimiento (izquierdo), a 6 rad/s; los bots apuntan directo
-    const mx = p.input?.mx || 0, my = p.input?.my || 0;
+    const qr = this.apunteVivo(p);   // Seba (27-12): en PC, con el mouse
     if (p.bot) { if (Number.isFinite(p.input?.a)) f.a = p.input.a; }
-    else if (Math.hypot(mx, my) > 0.2) {
-      let d = Math.atan2(my, mx) - f.a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU;
+    else if (qr !== null) {
+      let d = qr - f.a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU;
       const gmax = H.giro * dt; f.a += Math.max(-gmax, Math.min(gmax, d));
     }
     p.facing = f.a;
@@ -2729,7 +2736,7 @@ class Game {
     const f = p.fx.bolaArgus, H = HABILIDADES.bolaArgus;
     // Seba (26-11): la bola se dirige con el joystick de movimiento (gira a H.giro rad/s); sin joystick sigue derecho. Los bots usan input.a
     const mx = p.input?.mx || 0, my = p.input?.my || 0;
-    const quiere = p.bot ? (Number.isFinite(p.input?.a) ? p.input.a : null) : Math.hypot(mx, my) > 0.2 ? Math.atan2(my, mx) : null;
+    const quiere = p.bot ? (Number.isFinite(p.input?.a) ? p.input.a : null) : Math.hypot(mx, my) > 0.2 ? Math.atan2(my, mx) : this.apunteVivo(p);   // Seba (27-12): en PC también sigue al mouse; WASD manda si está apretado
     if (quiere !== null) { let d = quiere - f.a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; const gm = H.giro * dt; f.a += Math.max(-gm, Math.min(gm, d)); }
     const paso = Math.min(H.vel * RITMO.movimiento * dt, this.manaArgus(p) * H.porDist);
     p.x += Math.cos(f.a) * paso; p.y += Math.sin(f.a) * paso; this.clampWall(p); p.facing = f.a; f.vuelo = (f.vuelo || 0) + dt;
