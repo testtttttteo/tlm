@@ -33,3 +33,7 @@ El progreso se guarda en cada dispositivo. El login y el servidor siguen solo en
 - `src/orden.txt`: orden en que se unen los módulos.
 - `src/sprites/`: programas en Python que generan los sprites (`exporta5`, `6`, `7` y `9` crean las tandas 1 a 4; correrlos desde esa carpeta).
 - `src/pruebas/`: `node src/pruebas/todos.js index.html` juega partidas cortas con todos los héroes; `pantallas.js` recorre menús, mapas, tutorial y una sala online simulada (usan ruta completa y Playwright).
+
+## Slocks
+
+`slocks/` es otro juego, aparte de TREELINE: una máquina de slots en pixel art. Se abre en `/slocks/` del sitio y guarda su progreso por separado. Más detalle en `slocks/LEEME.md`.
