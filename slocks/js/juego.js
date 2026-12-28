@@ -144,7 +144,10 @@ function empezar() {
 function montar() {
   const p = partida();
   p.turbo ??= 0; p.turboQueda ??= 0; if (p.compras.barato) { p.compras.manzana = p.compras.barato; delete p.compras.barato; } // runs guardadas antes
-  if (p.balance !== 2) { p.creditos = Math.round(p.creditos * .35); p.balance = 2; } // run guardada con las metas anteriores
+  if (p.balance !== 3) { // run guardada con la tienda anterior: devuelve lo gastado en mejoras de eventos que ya no existen
+    for (const id of Object.keys(AJUSTES.eventos)) { const n = p.compras[id] || 0; p.monedas += n * (n + 1) / 2; delete p.compras[id]; }
+    p.balance = 3;
+  }
   pasarObjetivos(p);
   N = objetivo(p.k, p.compras); pantalla = 'nivel'; panel = null; fase = 'listo'; tFase = reloj; giro = ultimo = paso = show = transicion = forzar = signo = null; auto = false;
   visibles = p.creditos; particulas = []; flotantes = []; rayos = []; pal.v = pal.vel = 0; pal.tomada = pal.sola = false;
@@ -160,7 +163,7 @@ function cambiarObjetivo(n) {
   N = objetivo(p.k, p.compras); visibles = 0; cuenta.record = Math.max(cuenta.record, p.k);
   [['OBJETIVO ' + p.k, P.pergamino2], [`+${n * AJUSTES.rollsPorObjetivo} ROLLS`, P.bosque2], [`+${n * AJUSTES.monedasObjetivo} MONEDA${n * AJUSTES.monedasObjetivo > 1 ? 'S' : ''}`, P.oro2]]
     .forEach(([t, color], fila) => flotantes.push({ t0: reloj, s: t, color, bonus: true, fila, dura: 1700 }));
-  hablar('feliz', '¡SIGAMOS!', 1600); SON.objetivo(); vibrar([30, 40, 80]); monedas(25);
+  hablar('feliz', Object.keys(AJUSTES.tienda).some(id => { const v = precio(id, p.compras); return v !== null && v <= p.monedas; }) ? '¡A LA TIENDA!' : '¡SIGAMOS!', 1600); SON.objetivo(); vibrar([30, 40, 80]); monedas(25);
   decir(`Objetivo ${p.k}. Meta ${N.meta}. Tienes ${p.rolls} rolls y ${p.monedas} monedas.`);
 }
 function hablar(cara, frase, ms = 1400) { animo = { cara, frase, hasta: reloj + ms }; }
@@ -194,7 +197,7 @@ function tirar() {
   const dur = Array.from({ length: LADO }, (_, c) => rapido ? 260 + c * 16 : 500 + c * 42);
   giro = { t0: reloj, dur, frenado: dur.map(() => false), tiras: dur.map((d, c) => {
     const col = g => Array.from({ length: LADO }, (_, f) => g[f * LADO + c]);
-    return [sortearSimbolo(N), ...col(grilla), ...Array.from({ length: Math.round(d / 22) }, () => sortearSimbolo(N)), ...col(vieja)];
+    return [sortearPieza(N, { frio: 1 }, [], azar), ...col(grilla), ...Array.from({ length: Math.round(d / 22) }, () => sortearPieza(N, { frio: 1 }, [], azar)), ...col(vieja)];
   }) };
   fase = 'girando'; tFase = reloj; SON.palanca(); vibrar(25);
   return true;
@@ -216,6 +219,7 @@ function mostrarPaso(i) {
   if (!calma.matches) paso.grupos.filter(q => q.raro).forEach((q, j) => {
     const k = q.casillas[0]; rayos.push({ t0: reloj + j * 90, x: m.x + 5 + (k % LADO + .5) * CEL, y: m.y + 18 + ((k / LADO | 0) + .5) * CEL });
   });
+  if (aviso.length) flotantes = flotantes.filter(f => !f.bonus); // que no se monten sobre los avisos anteriores
   aviso.forEach(([t, color], fila) => flotantes.push({ t0: reloj, s: t, color, bonus: true, fila }));
   const deGrupos = paso.grupos.reduce((a, q) => a + q.pago, 0);
   if (deGrupos && !signo) flotantes.push({ t0: reloj, s: '+' + deGrupos, color: P.oro2, fila: 0 });
@@ -855,18 +859,22 @@ function rotuloMonedas(t, x, y, w, h, e = 1) {
   const mon = partida()?.monedas ?? 0, an = (t.length * 6 + 11 + String(mon).length * 6) * e, tx = Math.round(x + (w - an) / 2), ty = Math.round(y + (h - 7 * e) / 2);
   T(t, tx, ty, P.tinta, { e }); S('monedita', tx + (t.length * 6 + 2) * e, ty, e); T(mon, tx + (t.length * 6 + 11) * e, ty, P.tinta, { e });
 }
+const NOMBRES_FRUTAS = { manzana: 'MANZANA', limon: 'LIMÓN', uva: 'UVA', naranja: 'NARANJA', arandano: 'ARÁNDANO', trebol: 'TRÉBOL', cereza: 'CEREZA', sandia: 'SANDÍA' };
 const TEXTOS_EVENTOS = { payaso: ['PAYASOS', '3 CAJAS'], rayo: ['RAYOS', 'BORRA 1 FRUTA'], gema: ['GEMA', 'COME 10'], bomba: ['BOMBA', 'EXPLOTA EN 3'],
   carta: ['RULETA', 'X0,5 A X10'], dragon: ['DRAGÓN', 'QUEMA 1 FILA'], oro: ['LLUVIA', 'PAGA TRIPLE'], iman: ['IMÁN', 'JUNTA 1 FRUTA'] };
 const num = (v, dec = 2) => String(+v.toFixed(dec)).replace('.', ','), porc = v => num(v * 100);
 // Tarjeta de la tienda: toda la tarjeta es el boton de compra.
-function tarjeta(x, y, w, h, { id, dibujo, nombre, cambio, nota }, p) {
+function tarjeta(x, y, w, h, { id, dibujo, nombre, cambio }, p) {
   const c = p.compras, cuesta = precio(id, c), puede = cuesta !== null && p.monedas >= cuesta, alta = h >= 48, ap = dedo && dentro(dedo, x, y, w, h) ? 1 : 0, u = alta ? 26 : 20, hb = alta ? 15 : 12;
   R(x + 1, y, w - 2, h, P.tinta); R(x, y + 1, w, h - 2, P.tinta); R(x + 1, y + 1 + ap, w - 2, h - 2 - ap, P.pergamino2);
   icono(dibujo, x + 2, y + 2 + ap, u); const tx = x + u + 3;
   T(nombre, tx, y + (alta ? 5 : 4) + ap, c[id] ? P.bosque1 : P.carmesi1); T(cambio, tx, y + (alta ? 16 : 14) + ap, P.tinta);
-  if (alta) T(nota, x + w / 2, y + h - hb - 9 + ap, P.madera1, { al: 1 });
-  const by = y + h - hb - 1; R(x + 1, by, w - 2, hb, puede ? P.bosque1 : P.piedra1); R(x + 1, by, w - 2, 1, puede ? P.bosque2 : P.piedra2);
-  const t = cuesta === null ? 'MÁXIMO' : String(cuesta), an = t.length * 6 + (cuesta === null ? 0 : 8), px = Math.round(x + (w - an) / 2), py = by + (hb - 7 >> 1) + 1;
+  const by = y + h - hb - 1, junto = by - (y + u) < 9, xb = junto ? x + w - 33 : x + 1, wb = junto ? 32 : w - 2, max = AJUSTES.tienda[id].max, van = c[id] || 0, y0 = y + u + 1, hp = junto ? 7 : Math.min(7, by - y0 - 2), ancho = junto ? w - 40 : w - 8, yp = junto ? by + 2 : by - hp - 1 - (by - y0 - 2 - hp >> 1) + ap;
+  // Barra de progreso: un tramo por compra. Si la tarjeta es baja, va en la misma linea que el precio.
+  R(x + 4, yp, ancho, hp, P.tinta);
+  for (let i = 0; i < max; i++) { const a = x + 5 + Math.round(i * (ancho - 1) / max), b = x + 4 + Math.round((i + 1) * (ancho - 1) / max); R(a, yp + 1, b - a, hp - 2, i < van ? P.oro1 : P.pergamino0); if (i < van) R(a, yp + 1, b - a, 1, P.oro2); }
+  R(xb, by, wb, hb, puede ? P.bosque1 : P.piedra1); R(xb, by, wb, 1, puede ? P.bosque2 : P.piedra2);
+  const t = cuesta === null ? junto ? 'MÁX' : 'MÁXIMO' : String(cuesta), an = t.length * 6 + (cuesta === null ? 0 : 8), px = Math.round(xb + (wb - an) / 2), py = by + (hb - 7 >> 1) + 1;
   T(t, px, py, puede ? P.pergamino2 : P.piedra3); if (cuesta !== null) S('monedita', px + an - 6, py);
   zonas.push({ x, y, w, h, fn: () => { if (!puede) return SON.no(); p.monedas -= cuesta; c[id] = (c[id] || 0) + 1; N = objetivo(p.k, c); guardar(); SON.compra(); vibrar(15); } });
 }
@@ -880,19 +888,19 @@ const PANELES = {
       .forEach(([t, fn, color], i) => boton(x + 12, y + 44 + i * (a + 4), w - 24, a, t, fn, { color }));
     rotuloMonedas('TIENDA', x + 12, y + 44, w - 24, a, 2);
   },
-  // Una sola pantalla con todo: arriba las mejoras, abajo los eventos.
+  // Una sola pantalla con todo: arriba las frutas, abajo el resto.
   tienda(cy) {
     const w = Math.min(W - 4, 250), h = Math.min(H - 4, 440), x = (W - w) >> 1, y = cy - (h >> 1), p = partida(), c = p.compras, a = Math.floor((h - 94) / 6) - 2, an = Math.floor((w - 18) / 2);
     marco(x, y, w, h);
     T('TIENDA', x + 11, y + 13, P.carmesi1, { e: 2 }); S('monedita', x + 90, y + 13, 2); T(p.monedas, x + 104, y + 13, P.tinta, { e: 2 }); equis(x + w - 38, y + 8, 30, 24);
-    const sig = f => objetivo(p.k, { ...c, [f]: (c[f] || 0) + 1 }), siete = n => n.raros.find(q => q.dibujo === 'siete').chance;
-    const mejoras = [['manzana', 'manzana', 'MANZANA', `${N.frutas[0].valor}>${sig('manzana').frutas[0].valor}`, 'MÁS PUNTOS'], ['potencia', 'dragon', 'EVENTOS', `X${num(N.potencia)}>X${num(sig('potencia').potencia)}`, 'MÁS PUNTOS'],
-      ['multi', 'multi', 'MULTI', `X${2 + N.multiBase}>X${3 + N.multiBase}`, 'MÁS FUERTE'], ['oneshot', 'siete', 'ONE SHOT', `${porc(siete(N))}>${porc(siete(sig('oneshot')))}%`, 'MÁS CHANCE']];
-    const eventos = Object.entries(TEXTOS_EVENTOS).map(([id, [nombre, nota]]) => { const v = N.raros.find(q => q.dibujo === id).chance; return [id, id, nombre, precio(id, c) === null ? porc(v) + '%' : `${porc(v)}>${porc(v + AJUSTES.eventos[id].sube)}%`, nota]; });
+    const sig = f => objetivo(p.k, { ...c, [f]: (c[f] || 0) + 1 }), rara = (n, d) => n.raros.find(q => q.dibujo === d).chance;
+    const frutas = N.frutas.map((f, i) => [f.dibujo, f.dibujo, NOMBRES_FRUTAS[f.dibujo], f.valor, sig(f.dibujo).frutas[i].valor, '']);
+    const mejoras = [['multi', 'multi', 'MULTI', 'X' + (2 + N.multiBase), 'X' + (2 + sig('multi').multiBase), ''], ['masmulti', 'multi', 'MÁS MULTI', porc(rara(N, 'multi')), porc(rara(sig('masmulti'), 'multi')), '%'],
+      ['potencia', 'dragon', 'EVENTOS', 'X' + num(N.potencia), 'X' + num(sig('potencia').potencia), ''], ['oneshot', 'siete', 'ONE SHOT', porc(rara(N, 'siete')), porc(rara(sig('oneshot'), 'siete')), '%']];
     let yy = y + 36;
-    for (const [titulo, lista] of [['MEJORAS DE ESTA RUN', mejoras], ['EVENTOS: CHANCE POR ROLL', eventos]]) {
+    for (const [titulo, lista] of [['FRUTAS: MÁS PUNTOS', frutas], ['MULTI Y EVENTOS', mejoras]]) {
       T(titulo, W / 2, yy, P.madera1, { al: 1 }); yy += 10;
-      lista.forEach(([id, dibujo, nombre, cambio, nota], i) => tarjeta(x + 8 + (i % 2) * (an + 2), yy + (i >> 1) * (a + 2), an, a, { id, dibujo, nombre, cambio, nota }, p));
+      lista.forEach(([id, dibujo, nombre, hoy, luego, fin], i) => tarjeta(x + 8 + (i % 2) * (an + 2), yy + (i >> 1) * (a + 2), an, a, { id, dibujo, nombre, cambio: precio(id, c) === null ? hoy + fin : `${hoy}>${luego}${fin}` }, p));
       yy += lista.length / 2 * (a + 2) + 1;
     }
     const b = y + h - 35; boton(x + 8, b, 46, 26, 'DEMO +5', () => { p.monedas += 5; guardar(); SON.compra(); }, { color: 'rojo' }); boton(x + 57, b, w - 65, 26, 'VOLVER A JUGAR', cerrar, { color: 'oro' });

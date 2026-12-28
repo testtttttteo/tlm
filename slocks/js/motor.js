@@ -7,32 +7,34 @@ function azar() {
   if (!quedan) { globalThis.crypto.getRandomValues(bolsa); quedan = bolsa.length; }
   return bolsa[--quedan] / 4294967296;
 }
-function sortearSimbolo(nivel, rnd = azar) {
-  let r = rnd();
-  for (let i = 0; i < nivel.simbolos.length; i++) if ((r -= nivel.simbolos[i].peso) < 0) return i;
+// Temperatura del roll: { frio } multiplica cuanto se pega cada fruta; { fruta, parte } es la dominante, si hay.
+function sortearClima(nivel, rnd = azar, A = AJUSTES) {
+  const C = A.clima, entre = ([a, b]) => a + (b - a) * rnd(); let r = rnd();
+  if ((r -= C.congelado) < 0) return { frio: 0 };
+  const d = C.dominante.find(q => (r -= q.chance) < 0), clima = { frio: entre(C.normal) };
+  if (d) { let x = rnd() * nivel.frutas.reduce((a, f) => a + f.peso, 0); clima.fruta = Math.max(0, nivel.frutas.findIndex(f => (x -= f.peso) < 0)); clima.parte = entre(d.parte); }
+  return clima;
+}
+// Sortea una casilla. toca: las piezas vecinas que ya estan puestas.
+function sortearPieza(nivel, clima, toca, rnd, freno = 1) {
+  const S = nivel.simbolos, libre = nivel.frutas.reduce((a, f) => a + f.peso, 0);
+  const peso = i => {
+    const s = S[i], junto = toca.includes(i); if (!s.valor) return s.peso * (junto ? freno : 1);
+    if (clima.parte) { if (i === clima.fruta) return libre * clima.parte; return s.peso * (1 - clima.parte) / (1 - S[clima.fruta].peso / libre) * (junto ? s.pega * clima.frio : 1); }
+    return s.peso * (junto ? s.pega * clima.frio * freno : 1);
+  };
+  let total = 0; for (let i = 0; i < S.length; i++) total += peso(i);
+  let r = rnd() * total; for (let i = 0; i < S.length; i++) if ((r -= peso(i)) < 0) return i;
   return 0;
 }
-const sortearGrilla = (nivel, rnd = azar) => ralear(nivel, Array.from({ length: LADO * LADO }, () => sortearSimbolo(nivel, rnd)), null, rnd);
-
-// Deshace parte de los grupos de fruta para que cada una conecte con su chance. Solo cambia piezas nuevas (null = todas).
-function ralear(nivel, g, nuevas, rnd) {
-  const vecinas = k => { const x = k % LADO; return [x > 0 ? k - 1 : -1, x < LADO - 1 ? k + 1 : -1, k - LADO, k + LADO].filter(v => v >= 0 && v < g.length); };
-  for (const q of agrupar(g)) {
-    const f = nivel.simbolos[q.simbolo]; if (!f.valor || rnd() < f.pasa) continue;
-    const cambia = nuevas ? q.casillas.filter(k => nuevas.has(k)) : q.casillas.slice();
-    // mientras alguna casilla del grupo siga tocando a dos o mas iguales en cadena, cambia una por otra fruta que no conecte
-    const sigue = () => q.casillas.some(k => g[k] === q.simbolo && (n => n.length > 1 || n.length === 1 && vecinas(n[0]).filter(v => g[v] === q.simbolo).length > 1)(vecinas(k).filter(v => g[v] === q.simbolo)));
-    while (cambia.length && sigue()) {
-      const k = cambia.splice(Math.floor(rnd() * cambia.length), 1)[0], toca = vecinas(k).map(v => g[v]);
-      const sirven = nivel.frutas.map((_, i) => i).filter(i => i !== q.simbolo && !toca.includes(i));
-      let r = rnd() * sirven.reduce((a, i) => a + nivel.frutas[i].peso, 0); g[k] = sirven.find(i => (r -= nivel.frutas[i].peso) < 0) ?? sirven[0];
-    }
-  }
+function sortearGrilla(nivel, rnd = azar, clima = { frio: 0 }) {
+  const g = [];
+  for (let k = 0; k < LADO * LADO; k++) g.push(sortearPieza(nivel, clima, [k % LADO ? g[k - 1] : -1, k >= LADO ? g[k - LADO] : -1], rnd));
   return g;
 }
 
 // Con 3 conectadas paga el valor; la 4a suma 1 valor, la 5a suma 2, la 6a suma 3...
-const pagoGrupo = (valor, n) => { const e = n - GRUPO_MIN; return valor * (1 + e * (e + 1) / 2); };
+const pagoGrupo = (valor, n, G = AJUSTES.pagoGrande) => { const e = Math.min(n, G.curva) - GRUPO_MIN; return valor * (1 + e * (e + 1) / 2 + Math.max(0, n - G.curva) * G.recta); };
 
 // Grupos de 3 o mas iguales que se tocan por un lado (en diagonal no cuenta).
 function agrupar(grilla) {
@@ -50,7 +52,7 @@ function agrupar(grilla) {
   return grupos;
 }
 // Quita los grupos, baja lo de arriba y rellena. Devuelve la grilla nueva y cuantas casillas cayo cada pieza.
-function caer(nivel, grilla, grupos, rnd, A) {
+function caer(nivel, grilla, grupos, rnd, A, clima) {
   const g = grilla.slice(), alto = new Array(g.length).fill(0);
   for (const q of grupos) for (const k of q.casillas) g[k] = -1;
   for (let c = 0; c < LADO; c++) {
@@ -61,19 +63,15 @@ function caer(nivel, grilla, grupos, rnd, A) {
     }
     for (let f = destino; f >= 0; f--) alto[f * LADO + c] = destino + 1;
   }
-  const nuevas = new Set();
+  // Lo que cae se sortea igual, casilla por casilla, pero sin fruta dominante y con menos chance de repetir.
   for (let k = g.length - 1; k >= 0; k--) if (g[k] < 0) {
-    nuevas.add(k);
-    const c = k % LADO, toca = [k + LADO < g.length ? g[k + LADO] : -1, c > 0 ? g[k - 1] : -1, c < LADO - 1 ? g[k + 1] : -1];
-    const peso = i => nivel.simbolos[i].peso * (toca.includes(i) ? 1 - A.menosRepetidas : 1);
-    let total = 0; for (let i = 0; i < nivel.simbolos.length; i++) total += peso(i);
-    let r = rnd() * total; g[k] = 0;
-    for (let i = 0; i < nivel.simbolos.length; i++) if ((r -= peso(i)) < 0) { g[k] = i; break; }
+    const c = k % LADO;
+    g[k] = sortearPieza(nivel, { frio: clima.frio }, [k + LADO < g.length ? g[k + LADO] : -1, c > 0 ? g[k - 1] : -1, c < LADO - 1 ? g[k + 1] : -1], rnd, 1 - A.menosRepetidas);
   }
-  return { grilla: ralear(nivel, g, nuevas, rnd), alto };
+  return { grilla: g, alto };
 }
 // La run completa: k es el objetivo actual y compras lo que se compro en la tienda.
-const nuevaRun = (A = AJUSTES) => ({ balance: 2, k: 1, creditos: 0, rolls: A.rollsInicio, usados: 0, gratis: 0, monedas: 0, compras: {}, bomba: null, turbo: 0, turboQueda: 0 });
+const nuevaRun = (A = AJUSTES) => ({ balance: 3, k: 1, creditos: 0, rolls: A.rollsInicio, usados: 0, gratis: 0, monedas: 0, compras: {}, bomba: null, turbo: 0, turboQueda: 0 });
 // Si ya junto la meta pasa de objetivo: lo que sobra de creditos y rolls se conserva. Devuelve cuantos cumplio.
 function pasarObjetivos(p, A = AJUSTES) {
   let n = 0;
@@ -128,7 +126,8 @@ function lanzarEvento(nivel, g, tipo, origen, fuera, rnd, A, p) {
 // forzar es el dibujo de un elemento raro que se pone conectado: es solo para probar la animacion.
 const pagoCombo = (i, A = AJUSTES) => A.combo[i] ?? A.combo.at(-1) + (i - A.combo.length + 1) * A.comboSigue;
 function jugar(nivel, p, rnd = azar, A = AJUSTES, forzar = null) {
-  const r = { inicial: sortearGrilla(nivel, rnd), pasos: [], eraGratis: p.gratis > 0, antes: p.creditos, base: 0, por: 1, gratis: 0, vidas: 0, ruleta: 1, monedas: 0, rolls: 0, bomba: null, oneShot: false, total: 0 };
+  const clima = sortearClima(nivel, rnd, A);
+  const r = { inicial: sortearGrilla(nivel, rnd, clima), pasos: [], eraGratis: p.gratis > 0, antes: p.creditos, base: 0, por: 1, gratis: 0, vidas: 0, ruleta: 1, monedas: 0, rolls: 0, bomba: null, oneShot: false, total: 0 };
   if (r.eraGratis) p.gratis--; else { p.rolls--; p.usados++; }
   const usadas = new Set();
   nivel.simbolos.forEach((x, i) => { if (x.dibujo === forzar || (x.evento && x.chance && rnd() < x.chance)) ponerTrio(r.inicial, i, rnd, usadas); });
@@ -172,7 +171,7 @@ function jugar(nivel, p, rnd = azar, A = AJUSTES, forzar = null) {
     }
     r.pasos.push(paso); r.base += paso.base; r.por += paso.por; r.gratis += paso.gratis; r.vidas += paso.vidas; r.monedas += paso.monedas;
     if (paso.siete) { r.oneShot = true; break; }
-    const c = caer(nivel, g2, [...grupos, ...paso.eventos], rnd, A); paso.alto = c.alto; paso.sigue = grilla = c.grilla;
+    const c = caer(nivel, g2, [...grupos, ...paso.eventos], rnd, A, clima); paso.alto = c.alto; paso.sigue = grilla = c.grilla;
   }
   r.grilla = grilla;
   if (p.bomba) { if (p.bomba.nueva) delete p.bomba.nueva; else p.bomba.cuenta--; }

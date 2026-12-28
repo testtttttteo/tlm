@@ -1,15 +1,15 @@
 // node herramientas/simular.js [estrategia] -> hasta donde llega una run y chances medidas por roll
-// Estrategias de compra: nada, manzana, potencia, multi, oneshot, todo, eventos, mezcla, o el nombre de un evento
+// Estrategias de compra: nada, frutas, multis, bien, todo, o el nombre de una mejora
 const { objetivo, precio } = require('../js/niveles.js');
 const { jugar, nuevaRun, pasarObjetivos, terminoRun } = require('../js/motor.js');
 const N = +process.argv[3] || 400, pct = x => (100 * x).toFixed(1) + '%';
-const LISTAS = { nada: [], manzana: ['manzana'], multi: ['multi'], oneshot: ['oneshot'], todo: ['manzana', 'multi'],
-  eventos: ['payaso', 'rayo', 'gema', 'bomba', 'carta', 'dragon', 'oro', 'iman'], mezcla: ['potencia', 'manzana', 'multi', 'payaso', 'rayo', 'gema', 'bomba', 'carta', 'dragon', 'oro', 'iman'] };
+const FRUTAS = ['sandia', 'cereza', 'trebol', 'arandano', 'naranja', 'uva', 'limon', 'manzana'];
+const LISTAS = { nada: [], frutas: FRUTAS, multis: ['multi', 'masmulti'], bien: ['multi', ...FRUTAS], todo: [...FRUTAS, 'multi', 'masmulti', 'potencia', 'oneshot'] };
 let turbos = 0, conTurbo = 0;
 const estr = process.argv[2] || 'nada', fines = [], cuenta = {}, usados = []; let tiros = 0, cascadas = 0;
 for (let j = 0; j < N; j++) {
   const p = nuevaRun(); let n = objetivo(1);
-  while (!terminoRun(p) && p.k < 200) {
+  while (!terminoRun(p) && p.k < 100) {
     for (let algo = true; algo;) { algo = false;
       const op = (LISTAS[estr] || [estr]).map(i => [i, precio(i, p.compras)]).filter(x => x[1]).sort((a, b) => a[1] - b[1])[0];
       if (op && op[1] <= p.monedas) { p.monedas -= op[1]; p.compras[op[0]] = (p.compras[op[0]] || 0) + 1; n = objetivo(p.k, p.compras); algo = true; } }
