@@ -167,6 +167,17 @@ function hablar(cara, frase, ms = 1400) { animo = { cara, frase, hasta: reloj + 
 // El roll ya esta resuelto cuando empieza a girar: hasta que termina, la pantalla usa el turbo de antes.
 let turboAntes = null;
 const turboAhora = () => { const p = partida(); return turboAntes && ['girando', 'pago', 'evento', 'caida', 'oneshot'].includes(fase) ? turboAntes : { activo: !!p?.turboActivo, lleno: p?.turbo || 0, queda: p?.turboQueda || 0 }; };
+// DEMO: truco para probar. 50 toques seguidos al mago dejan el one shot en 50% por roll. Al salir el one shot (o terminar la run) vuelve a la chance normal.
+// Para quitarlo: borrar TRUCO, tocarMago y las tres lineas marcadas DEMO que los usan.
+const TRUCO = { toques: 50, pausa: 1500, chance: .5 };
+let toques = 0, ultimoToque = 0;
+function tocarMago() {
+  const p = partida(), ya = performance.now(); if (!p || p.truco || panel) return;
+  toques = ya - ultimoToque < TRUCO.pausa ? toques + 1 : 1; ultimoToque = ya;
+  if (toques < TRUCO.toques) { if (toques % 10 === 0) { nota(300 + toques * 12, .08); hablar('feliz', String(TRUCO.toques - toques), 900); } return; }
+  toques = 0; p.truco = true; guardar(); SON.ganar(); vibrar([60, 40, 60, 40, 200]); monedas(60);
+  hablar('feliz', '¡50%!', 3500); flotantes.push({ t0: reloj, s: '¡TRUCO 50%!', color: P.oro2, bonus: true, fila: 1, dura: 2200 });
+}
 const pausado = () => panel && panel !== 'tienda' && panel !== 'menu'; // el menu y la tienda no frenan el auto roll
 function tirar() {
   const p = partida();
@@ -174,7 +185,8 @@ function tirar() {
   const vieja = grilla, rapido = auto || p.gratis > 0 || calma.matches;
   // El resultado queda guardado al tirar: recargar la pagina no permite repetir el roll.
  { const p = partida(); turboAntes = { activo: !!p.turboActivo, lleno: p.turbo, queda: p.turboQueda }; }
-   ultimo = jugar(N, p, azar, AJUSTES, forzar); forzar = null; paso = null; grilla = ultimo.inicial;
+   if (p.truco && !forzar && azar() < TRUCO.chance) forzar = 'siete'; // DEMO
+  ultimo = jugar(N, p, azar, AJUSTES, forzar); if (ultimo.oneShot) p.truco = false; /* DEMO */ forzar = null; paso = null; grilla = ultimo.inicial;
   if (ultimo.vidas) cuenta.vidas = Math.min(VIDAS_MAX, vidasAlDia() + ultimo.vidas);
   guardar();
   // Los grupos aparecen de menor a mayor; los raros al final.
@@ -770,6 +782,7 @@ function dibujarNivel() {
   // abajo: mago, botones y palanca. En pantallas anchas el mago va al lado de la maquina.
   const al = Math.min(m.libre, m.brazo + 34), ancho = margen() >= 85, e = m.libre > 84 ? 2 : 1.5;
   if (ancho) dibujarMago(m.x - 49, m.base - 10, 3); else dibujarMago(x0 + 34, m.base + al - 3, e);
+  zonas.push(ancho ? { x: m.x - 95, y: m.base - 100, w: 88, h: 92, fn: tocarMago } : { x: x0 + 2, y: m.base + 4, w: 62, h: al, fn: tocarMago }); // DEMO
   const bx = ancho ? x0 + 30 : x0 + 68, bw = ancho ? 100 : 66, bh = Math.min(36, Math.floor((al - 12) / 2)), b0 = m.base + 4 + Math.floor((al - 10 - bh * 2) / 2);
   boton(bx, b0, bw, bh, auto ? 'PARAR' : 'AUTO ROLL', () => { auto = !auto; SON.boton(); }, { color: auto ? 'rojo' : 'verde' });
   boton(bx, b0 + bh + 3, bw, bh, '', () => { abrirPanel('menu'); SON.boton(); }, { color: 'oro' });

@@ -8,3 +8,4 @@ Juego web en canvas, sin build: abrir `index.html`.
 - `node herramientas/calibrar.js 4000` recalcula `pasa` y `POR_CASCADAS` despues de cambiar chances o pesos.
 - `node herramientas/simular.js` mide la dificultad; `node herramientas/validar.js` revisa los dibujos.
 - Antes de lanzar: quitar los botones rojos que dicen Demo.
+- Antes de lanzar: quitar tambien el truco del mago (buscar `DEMO` en `js/juego.js`).
