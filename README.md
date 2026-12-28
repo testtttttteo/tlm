@@ -37,3 +37,5 @@ El progreso se guarda en cada dispositivo. El login y el servidor siguen solo en
 ## Slocks
 
 `slocks/` es otro juego, aparte de TREELINE: una máquina de slots en pixel art. Se abre en `/slocks/` del sitio y guarda su progreso por separado. Más detalle en `slocks/LEEME.md`.
+
+Para subir una versión nueva: `bash src/slocks/publicar.sh /ruta/al/juego`. Copia el juego a `slocks/` y le pone un número de versión, así el celular la abre sola aunque tenga guardada la anterior.

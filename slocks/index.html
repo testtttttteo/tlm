@@ -5,16 +5,32 @@
 <title>Slocks</title>
 <meta name="claude:search" content="Slocks, juego de tragamonedas en pixel art con una grilla de 20 por 20. Se tira una palanca o se usa el roll automático, y pagan las frutas iguales que se tocan. Hay que llegar a la meta antes de quedarse sin rolls para pasar al siguiente objetivo, con vidas, bonus difíciles de conectar y un mago apostador.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=a5459c63b5">
+<script>
+// Si se publicó una versión más nueva que esta página, la abre. La partida ya está guardada en el dispositivo.
+(() => {
+  const VERSION = 'a5459c63b5';
+  const revisar = async () => {
+    try {
+      const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+      const nueva = (await r.text()).trim(), url = new URL(location.href);
+      if (!/^[0-9a-f]{10}$/.test(nueva) || nueva === VERSION || url.searchParams.get('v') === nueva) return;
+      url.searchParams.set('v', nueva); location.replace(url);
+    } catch { /* sin conexión: se juega con la guardada */ }
+  };
+  revisar();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) revisar(); });
+})();
+</script>
 </head>
 <body>
 <canvas id="juego" tabindex="0" role="application" aria-label="Slocks. Espacio tira la palanca, A activa el roll automático, P abre el menú, Escape vuelve al inicio."></canvas>
 <p id="aviso" aria-live="polite"></p>
-<script src="js/sprites.js"></script>
-<script src="js/niveles.js"></script>
-<script src="js/arte.js"></script>
-<script src="js/motor.js"></script>
-<script src="js/fondos.js"></script>
-<script src="js/juego.js"></script>
+<script src="js/sprites.js?v=a5459c63b5"></script>
+<script src="js/niveles.js?v=a5459c63b5"></script>
+<script src="js/arte.js?v=a5459c63b5"></script>
+<script src="js/motor.js?v=a5459c63b5"></script>
+<script src="js/fondos.js?v=a5459c63b5"></script>
+<script src="js/juego.js?v=a5459c63b5"></script>
 </body>
 </html>
